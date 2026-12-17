@@ -1,6 +1,21 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
   const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case"];
+  // Categories where modelKey truly identifies the same model across stores.
+  // RAM/SSD/PSU/case keys are per-listing slugs: never claim "same model".
+  const SAME_MODEL_CATS = new Set(["cpu", "gpu", "motherboard"]);
+
+  // Escape store-provided strings before any innerHTML interpolation.
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Short display name: strip French store-title prefixes.
+  function shortName(name) {
+    return String(name || "")
+      .replace(/^(processeur( de bureau)?|carte (mère|mere|méther|graphique|graphique gaming)|barrette (mémoire|memoire)( gaming)?|bo[iî]tier( gaming| gamer)?|disque dur ssd|ssd|alimentation( pc)?|mémoire|memoire)\s+/i, "")
+      .replace(/^(gaming|gamer)\s+/i, "")
+      .trim() || String(name || "");
+  }
 
   function estimatedDraw(build) {
     return (build.cpu?.tdp || 65) + (build.gpu?.tdp || 0) + 150;
@@ -30,6 +45,12 @@
     }
     if (mb && pcCase && mb.formFactor && pcCase.formFactors && !pcCase.formFactors.includes(mb.formFactor)) {
       issues.push({ level: "error", message: `Motherboard is ${mb.formFactor} but the case only fits ${pcCase.formFactors.join("/")}.` });
+    }
+    if (cpu && /\btray\b/i.test(cpu.name || "")) {
+      issues.push({ level: "warn", message: "Tray CPU: no cooler included in the box. Budget about 80-150 DT extra for a CPU cooler." });
+    }
+    if (mb && pcCase && (!pcCase.formFactors || pcCase.formFactors.length === 0)) {
+      issues.push({ level: "warn", message: "Case size unknown from the store listing: check the case fits a " + (mb.formFactor || "") + " motherboard before buying." });
     }
     if (gpu && gpu.lengthMm && pcCase && pcCase.maxGpuMm && gpu.lengthMm > pcCase.maxGpuMm) {
       issues.push({ level: "warn", message: `GPU is about ${gpu.lengthMm}mm long; check the case clearance (listed max ${pcCase.maxGpuMm}mm) before buying.` });
@@ -70,6 +91,7 @@
     }
     if (cat === "ssd" && (useCase === "editing") && (part.capacityGB || 0) >= 1000) score += 50;
     if (cat === "gpu" && useCase === "office") score -= 30;
+    if (cat === "case" && (!part.formFactors || part.formFactors.length === 0)) score -= 15;
     return score;
   }
   const buildScore = (build, useCase) => {
@@ -115,14 +137,60 @@
     return best;
   }
 
-  // Cheapest listing of the same normalized model key.
+  // Cheapest listing of the SAME model (only cpu/gpu/motherboard keys
+  // identify a model; other categories return the part itself).
   function cheapestFor(products, part) {
-    if (!part?.modelKey) return part;
-    const same = products.filter((p) => p.modelKey === part.modelKey && p.inStock !== false);
+    if (!part?.modelKey || !SAME_MODEL_CATS.has(part.category)) return part;
+    const same = products.filter((p) => p.category === part.category
+      && p.modelKey === part.modelKey && p.inStock !== false);
     return same.sort((a, b) => a.price - b.price)[0] || part;
   }
 
-  const api = { CATEGORIES, USE_CASES, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestFor, estimatedDraw };
+  // Other stores' offers for the same model, cheapest first (excl. itself).
+  function alternativesFor(products, part) {
+    if (!part?.modelKey || !SAME_MODEL_CATS.has(part.category)) return [];
+    return products.filter((p) => p.category === part.category
+      && p.modelKey === part.modelKey && p.id !== part.id && p.inStock !== false)
+      .sort((a, b) => a.price - b.price);
+  }
+
+  // Cheapest compatible build for a use case, ignoring budget (for the
+  // "no build fits, cheapest possible is X" message). Branch-and-bound.
+  function cheapestBuild(products, useCase) {
+    const byCat = {};
+    for (const c of CATEGORIES) {
+      byCat[c] = products.filter((p) => p.category === c && p.inStock !== false)
+        .sort((a, b) => a.price - b.price);
+      if (c === "gpu" && USE_CASES[useCase]?.gpuOptional) byCat[c] = [null, ...byCat[c]];
+    }
+    const minRest = CATEGORIES.map((_, i) =>
+      CATEGORIES.slice(i).reduce((sum, c) => sum + (byCat[c][0]?.price || 0), 0));
+    let best = null;
+    const build = {};
+    (function rec(idx, spent) {
+      if (best && spent + (minRest[idx] || 0) >= best.total) return;
+      if (idx === CATEGORIES.length) {
+        if (!isCompatible(build)) return;
+        if (!build.gpu && build.cpu && !build.cpu.igpu) return;
+        best = { build: { ...build }, total: spent };
+        return;
+      }
+      const cat = CATEGORIES[idx];
+      for (const part of byCat[cat]) {
+        if (best && spent + (part?.price || 0) + (minRest[idx + 1] || 0) >= best.total) {
+          if (part) continue; else break;
+        }
+        build[cat] = part;
+        const partial = {};
+        for (let i = 0; i <= idx; i++) partial[CATEGORIES[i]] = build[CATEGORIES[i]];
+        if (isCompatible(partial)) rec(idx + 1, spent + (part?.price || 0));
+      }
+      delete build[cat];
+    })(0, 0);
+    return best;
+  }
+
+  const api = { CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw };
   if (typeof module !== "undefined") module.exports = api;
   root.PCBuildTN = api;
 })(typeof window !== "undefined" ? window : globalThis);
