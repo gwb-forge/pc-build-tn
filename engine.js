@@ -1,6 +1,22 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
-  const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case"];
+  const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"];
+  // Delivery estimates (DT). Free-above thresholds verified on store pages
+  // 2026-12-17: Tunisianet and Spacenet publish free delivery from 300 DT;
+  // Wiki publishes ~7 DT for small items. SBS/MegaPC fees unverified:
+  // 8 DT is a labelled estimate. Always confirm with the store.
+  const DELIVERY = {
+    Tunisianet: { fee: 8, freeAbove: 300, verified: true },
+    Spacenet: { fee: 7, freeAbove: 300, verified: true },
+    Wiki: { fee: 7, freeAbove: null, verified: true },
+    SBS: { fee: 8, freeAbove: null, verified: false },
+    MegaPC: { fee: 8, freeAbove: null, verified: false },
+  };
+  function deliveryFor(store, subtotal) {
+    const d = DELIVERY[store] || { fee: 8, freeAbove: null, verified: false };
+    if (d.freeAbove && subtotal >= d.freeAbove) return 0;
+    return d.fee;
+  }
   // Categories where modelKey truly identifies the same model across stores.
   // RAM/SSD/PSU/case keys are per-listing slugs: never claim "same model".
   const SAME_MODEL_CATS = new Set(["cpu", "gpu", "motherboard"]);
@@ -12,7 +28,7 @@
   // Short display name: strip French store-title prefixes.
   function shortName(name) {
     return String(name || "")
-      .replace(/^(processeur( de bureau)?|carte (mère|mere|méther|graphique|graphique gaming)|barrette (mémoire|memoire)( gaming)?|bo[iî]tier( gaming| gamer)?|disque dur ssd|ssd|alimentation( pc)?|mémoire|memoire)\s+/i, "")
+      .replace(/^(processeur( de bureau)?|carte (mère|mere|méther|graphique|graphique gaming)|barrette (mémoire|memoire)( gaming)?|kit (mémoire|memoire)|bo[iî]tier( gaming| gamer)?|disque dur ssd|ssd|alimentation( pc)?|refroidisseur( processeur| cpu)?|ventirad|mémoire|memoire)\s+/i, "")
       .replace(/^(gaming|gamer)\s+/i, "")
       .trim() || String(name || "");
   }
@@ -24,7 +40,7 @@
   // Returns list of {level:'error'|'warn'|'ok', message}
   function checkCompatibility(build) {
     const issues = [];
-    const { cpu, motherboard: mb, ram, gpu, psu, case: pcCase } = build;
+    const { cpu, motherboard: mb, ram, gpu, psu, case: pcCase, cooler } = build;
     if (cpu && mb && cpu.socket && mb.socket && cpu.socket !== mb.socket) {
       issues.push({ level: "error", message: `CPU socket ${cpu.socket} does not fit motherboard socket ${mb.socket}. Pick a ${cpu.socket} motherboard or a ${mb.socket} CPU.` });
     } else if (cpu && mb) {
@@ -46,8 +62,26 @@
     if (mb && pcCase && mb.formFactor && pcCase.formFactors && pcCase.formFactors.length > 0 && !pcCase.formFactors.includes(mb.formFactor)) {
       issues.push({ level: "error", message: `Motherboard is ${mb.formFactor} but the case only fits ${pcCase.formFactors.join("/")}.` });
     }
-    if (cpu && /\btray\b/i.test(cpu.name || "")) {
-      issues.push({ level: "warn", message: "Tray CPU: no cooler included in the box. Budget about 80-150 DT extra for a CPU cooler." });
+    const isTray = cpu && (cpu.tray || /\btray\b/i.test(cpu.name || ""));
+    if (isTray && !cooler) {
+      issues.push({ level: "warn", message: "Tray CPU: no cooler included in the box. Add a CPU cooler (its price is not in the total yet)." });
+    } else if (isTray && cooler) {
+      issues.push({ level: "ok", message: "Tray CPU with a separate cooler included in the total." });
+    } else if (cpu && cpu.coolerIncluded === true && !cooler) {
+      issues.push({ level: "ok", message: "Boxed CPU: stock cooler included, no separate cooler needed." });
+    }
+    if (cooler && cpu && cooler.sockets && cooler.sockets.length
+        && cpu.socket && !cooler.sockets.includes(cpu.socket)) {
+      issues.push({ level: "error", message: `Cooler supports ${cooler.sockets.join("/")} but the CPU socket is ${cpu.socket}. It will not mount.` });
+    } else if (cooler && cpu && (!cooler.sockets || !cooler.sockets.length)) {
+      issues.push({ level: "warn", message: `Cooler socket support unknown from the listing: confirm it fits ${cpu.socket || "your CPU"} before buying.` });
+    }
+    if (ram) {
+      if (ram.dualChannel || (ram.sticks || 1) >= 2) {
+        issues.push({ level: "ok", message: `RAM is a ${ram.sticks || 2}-stick dual-channel kit (${ram.capacityGB}GB total).` });
+      } else {
+        issues.push({ level: "warn", message: `RAM is a single stick (${ram.capacityGB}GB, single-channel). A 2-stick kit of the same total is faster, especially for gaming and integrated graphics.` });
+      }
     }
     if (mb && pcCase && (!pcCase.formFactors || pcCase.formFactors.length === 0)) {
       issues.push({ level: "warn", message: "Case size unknown from the store listing: check the case fits a " + (mb.formFactor || "") + " motherboard before buying." });
@@ -59,25 +93,40 @@
   }
 
   const isCompatible = (build) => !checkCompatibility(build).some((i) => i.level === "error");
+
+  // Fast partial check for search pruning (no message building).
+  function fastCompatible(b) {
+    if (b.cpu && b.motherboard && b.cpu.socket !== b.motherboard.socket) return false;
+    if (b.ram && b.motherboard && b.ram.ramType && b.motherboard.ramType
+        && b.ram.ramType !== b.motherboard.ramType) return false;
+    if (b.psu && (b.cpu || b.gpu) && b.psu.wattage < estimatedDraw(b)) return false;
+    if (b.motherboard && b.case && b.case.formFactors?.length
+        && !b.case.formFactors.includes(b.motherboard.formFactor)) return false;
+    if (b.cooler && b.cpu && b.cooler.sockets?.length
+        && !b.cooler.sockets.includes(b.cpu.socket)) return false;
+    return true;
+  }
+  const SEARCH_ORDER = ["cpu", "motherboard", "ram", "gpu", "cooler", "psu", "ssd", "case"];
   const totalPrice = (build) => CATEGORIES.reduce((s, c) => s + (build[c]?.price || 0), 0);
 
   // Use-case balance: weights decide where the budget goes.
   const USE_CASES = {
     gaming: { label: "Gaming", gpuOptional: false,
-      weights: { cpu: 1.3, motherboard: 0.3, ram: 0.8, gpu: 2.4, ssd: 0.7, psu: 0.3, case: 0.2 },
+      weights: { cpu: 1.3, motherboard: 0.3, ram: 0.8, gpu: 2.4, ssd: 0.7, psu: 0.3, case: 0.2, cooler: 0.1 },
       explain: "Gaming puts the biggest share into the graphics card (it decides FPS), then a CPU fast enough not to bottleneck it, 16GB RAM and a fast NVMe for loading. Case and motherboard stay basic." },
     editing: { label: "Video editing", gpuOptional: true,
-      weights: { cpu: 2.4, motherboard: 0.4, ram: 1.8, gpu: 1.3, ssd: 1.6, psu: 0.3, case: 0.2 },
+      weights: { cpu: 2.4, motherboard: 0.4, ram: 1.8, gpu: 1.3, ssd: 1.6, psu: 0.3, case: 0.2, cooler: 0.1 },
       explain: "Video editing puts the budget into CPU cores (render/export speed), 32GB RAM (timeline + previews without swapping) and large fast NVMe storage for footage. The GPU only accelerates some effects, so it comes second." },
     coding: { label: "Coding", gpuOptional: true,
-      weights: { cpu: 2.0, motherboard: 0.4, ram: 1.6, gpu: 0.1, ssd: 1.4, psu: 0.3, case: 0.2 },
+      weights: { cpu: 2.0, motherboard: 0.4, ram: 1.6, gpu: 0.1, ssd: 1.4, psu: 0.3, case: 0.2, cooler: 0.1 },
       explain: "Coding puts the budget into CPU (compiles, containers, emulators), 32GB RAM (IDE + browser + Docker at once) and a fast NVMe. Integrated graphics are fine, so almost nothing goes to a GPU." },
     office: { label: "Office / general", gpuOptional: true, costPenalty: 0.06,
-      weights: { cpu: 1.0, motherboard: 0.3, ram: 0.9, gpu: 0.05, ssd: 1.2, psu: 0.3, case: 0.2 },
+      weights: { cpu: 1.0, motherboard: 0.3, ram: 0.9, gpu: 0.05, ssd: 1.2, psu: 0.3, case: 0.2, cooler: 0.1 },
       explain: "Office/general keeps total cost low: a modest CPU, 16GB RAM so multitasking stays smooth, and an NVMe SSD instead of a hard drive (the single biggest speed feel). No gaming GPU needed." },
   };
 
   function partScore(cat, part, useCase) {
+    if (!part) return 0;
     const uc = USE_CASES[useCase] || USE_CASES.gaming;
     let perf = part.perf || 30;
     if (cat === "ram" && (useCase === "gaming" || useCase === "office")) perf = Math.min(perf, 62); // 32GB barely helps gaming
@@ -88,6 +137,9 @@
       if ((useCase === "editing" || useCase === "coding") && gb >= 32) score += 70;
       if ((useCase === "gaming" || useCase === "office") && gb >= 16) score += 35;
       if (gb < 16) score -= 40;
+      const dual = part.dualChannel || (part.sticks || 1) >= 2;
+      if (dual && useCase !== "office") score += 45;
+      if (!dual && (useCase === "gaming" || useCase === "editing" || useCase === "coding")) score -= 35;
     }
     if (cat === "ssd" && (useCase === "editing") && (part.capacityGB || 0) >= 1000) score += 50;
     if (cat === "gpu" && useCase === "office") score -= 30;
@@ -105,53 +157,74 @@
   function bestBuild(products, budget, useCase) {
     const byCat = {};
     for (const c of CATEGORIES) {
-      byCat[c] = products.filter((p) => p.category === c && p.inStock !== false)
+      const avail = products.filter((p) => p.category === c && p.inStock !== false)
         .sort((a, b) => a.price - b.price);
-      if (c === "gpu" && (USE_CASES[useCase]?.gpuOptional)) byCat[c] = [null, ...byCat[c].slice(0, 6)];
-      else byCat[c] = byCat[c].slice(0, 12);
+      // Candidates: cheapest few + highest-performing few (deduped).
+      const pick = (arr) => [...new Map(arr.map((p) => [p.id, p])).values()];
+      let cand;
+      if (c === "cooler") cand = [null, ...avail.slice(0, 4)];
+      else if (["ssd", "psu", "case"].includes(c)) cand = avail.slice(0, 6);
+      else {
+        cand = [...avail.slice(0, 6),
+          ...[...avail].sort((a, b) => (b.perf || 0) - (a.perf || 0)).slice(0, 4)];
+        // Diversity that pruning must never lose: cheapest per socket,
+        // cheapest iGPU CPU, cheapest RAM per type/capacity/dual-kit.
+        const firstOf = (keyFn) => {
+          const seen = new Set();
+          for (const p of avail) { const k = keyFn(p);
+            if (k && !seen.has(k)) { seen.add(k); cand.push(p); } }
+        };
+        if (c === "cpu") { firstOf((p) => p.socket); firstOf((p) => (p.igpu ? "igpu" : null)); }
+        if (c === "motherboard") firstOf((p) => `${p.socket}/${p.ramType}`);
+        if (c === "ram") firstOf((p) => `${p.ramType}/${p.capacityGB}/${p.dualChannel ? "kit" : "single"}`);
+        cand = pick(cand);
+      }
+      if (c === "gpu" && USE_CASES[useCase]?.gpuOptional) cand = [null, ...cand.slice(0, 6)];
+      byCat[c] = cand;
     }
+    if (CATEGORIES.some((c) => !byCat[c].length)) return null;
+    // Score upper bound per suffix of the search order, for branch-and-bound.
+    const maxScore = SEARCH_ORDER.map((c) =>
+      Math.max(...byCat[c].map((p) => partScore(c, p, useCase))));
+    const suffixBound = SEARCH_ORDER.map((_, i) =>
+      maxScore.slice(i).reduce((a, b) => a + b, 0));
     let best = null;
     const build = {};
-    function rec(idx, spent) {
+    function rec(idx, spent, score) {
       if (spent > budget) return;
-      if (idx === CATEGORIES.length) {
+      if (best && score + (suffixBound[idx] || 0) <= best.score) return;
+      if (idx === SEARCH_ORDER.length) {
         if (!isCompatible(build)) return;
         if (!build.gpu && build.cpu && !build.cpu.igpu) return;
-        const score = buildScore(build, useCase);
-        if (!best || score > best.score || (score === best.score && spent < best.total)) {
-          best = { build: { ...build }, total: spent, score: Math.round(score) };
-        }
+        if (build.cpu && (build.cpu.tray || /\btray\b/i.test(build.cpu.name || "")) && !build.cooler) return;
+        if (!best || score > best.score) best = { build: { ...build }, total: spent, score };
         return;
       }
-      const cat = CATEGORIES[idx];
+      const cat = SEARCH_ORDER[idx];
       for (const part of byCat[cat]) {
         build[cat] = part;
-        // early prune obvious mismatches
-        const partial = {};
-        for (let i = 0; i <= idx; i++) partial[CATEGORIES[i]] = build[CATEGORIES[i]];
-        if (isCompatible(partial)) rec(idx + 1, spent + (part?.price || 0));
+        if (fastCompatible(build)) {
+          rec(idx + 1, spent + (part?.price || 0), score + partScore(cat, part, useCase));
+        }
       }
       delete build[cat];
     }
-    rec(0, 0);
+    rec(0, 0, 0);
     return best;
   }
 
-  // Cheapest listing of the SAME model (only cpu/gpu/motherboard keys
-  // identify a model; other categories return the part itself).
-  function cheapestFor(products, part) {
-    if (!part?.modelKey || !SAME_MODEL_CATS.has(part.category)) return part;
-    const same = products.filter((p) => p.category === part.category
-      && p.modelKey === part.modelKey && p.inStock !== false);
-    return same.sort((a, b) => a.price - b.price)[0] || part;
-  }
-
-  // Other stores' offers for the same model, cheapest first (excl. itself).
+  // Same-model alternatives only for categories whose modelKey truly
+  // identifies the same product across stores (CPU/GPU/motherboard).
   function alternativesFor(products, part) {
-    if (!part?.modelKey || !SAME_MODEL_CATS.has(part.category)) return [];
+    if (!part || !SAME_MODEL_CATS.has(part.category)) return [];
     return products.filter((p) => p.category === part.category
-      && p.modelKey === part.modelKey && p.id !== part.id && p.inStock !== false)
+      && p.modelKey === part.modelKey && p.id !== part.id
+      && p.inStock !== false)
       .sort((a, b) => a.price - b.price);
+  }
+  function cheapestFor(products, part) {
+    const alts = alternativesFor(products, part);
+    return alts.length && alts[0].price < part.price ? alts[0] : part;
   }
 
   // Cheapest compatible build for a use case, ignoring budget (for the
@@ -162,35 +235,76 @@
       byCat[c] = products.filter((p) => p.category === c && p.inStock !== false)
         .sort((a, b) => a.price - b.price);
       if (c === "gpu" && USE_CASES[useCase]?.gpuOptional) byCat[c] = [null, ...byCat[c]];
+      if (c === "cooler") byCat[c] = [null, ...byCat[c].slice(0, 8)];
     }
-    const minRest = CATEGORIES.map((_, i) =>
-      CATEGORIES.slice(i).reduce((sum, c) => sum + (byCat[c][0]?.price || 0), 0));
+    const minRest = SEARCH_ORDER.map((_, i) =>
+      SEARCH_ORDER.slice(i).reduce((sum, c) => sum + (byCat[c][0]?.price || 0), 0));
     let best = null;
     const build = {};
     (function rec(idx, spent) {
       if (best && spent + (minRest[idx] || 0) >= best.total) return;
-      if (idx === CATEGORIES.length) {
+      if (idx === SEARCH_ORDER.length) {
         if (!isCompatible(build)) return;
         if (!build.gpu && build.cpu && !build.cpu.igpu) return;
+        if (build.cpu && (build.cpu.tray || /\btray\b/i.test(build.cpu.name || "")) && !build.cooler) return;
         best = { build: { ...build }, total: spent };
         return;
       }
-      const cat = CATEGORIES[idx];
+      const cat = SEARCH_ORDER[idx];
       for (const part of byCat[cat]) {
         if (best && spent + (part?.price || 0) + (minRest[idx + 1] || 0) >= best.total) {
           if (part) continue; else break;
         }
         build[cat] = part;
-        const partial = {};
-        for (let i = 0; i <= idx; i++) partial[CATEGORIES[i]] = build[CATEGORIES[i]];
-        if (isCompatible(partial)) rec(idx + 1, spent + (part?.price || 0));
+        if (fastCompatible(build)) rec(idx + 1, spent + (part?.price || 0));
       }
       delete build[cat];
     })(0, 0);
     return best;
   }
 
-  const api = { CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw };
+  // Purchasing options: cheapest split (given build) vs cheapest
+  // single-store builds, each with estimated delivery per store.
+  function optionTotals(build) {
+    const byStore = {};
+    for (const c of CATEGORIES) {
+      const part = build[c];
+      if (part) byStore[part.store] = (byStore[part.store] || 0) + part.price;
+    }
+    const stores = Object.keys(byStore);
+    const delivery = stores.reduce((sum, st) => sum + deliveryFor(st, byStore[st]), 0);
+    const parts = totalPrice(build);
+    return { build, parts, delivery, grand: parts + delivery,
+             stores, storeCount: stores.length, byStore };
+  }
+
+  function purchasingOptions(products, budget, useCase, splitResult) {
+    const options = [];
+    if (splitResult) options.push({ kind: "split", label: "Cheapest split across stores",
+                                    ...optionTotals(splitResult.build) });
+    const storeNames = [...new Set(products.map((p) => p.store))].sort();
+    const unavailable = [];
+    for (const store of storeNames) {
+      const mine = products.filter((p) => p.store === store);
+      const missing = CATEGORIES.filter((c) => c !== "gpu" && c !== "cooler"
+        && !mine.some((p) => p.category === c && p.inStock !== false));
+      const r = bestBuild(mine, budget, useCase);
+      if (r) {
+        options.push({ kind: "single", store, label: `All from ${store}`,
+                       ...optionTotals(r.build) });
+      } else {
+        const min = cheapestBuild(mine, useCase);
+        unavailable.push({ store,
+          reason: missing.length ? `no ${missing.join("/")} listed`
+            : min ? `cheapest complete build there is ~${Math.round(min.total)} DT (over budget)`
+            : "no compatible complete build from listed parts" });
+      }
+    }
+    options.sort((a, b) => a.grand - b.grand);
+    return { options, unavailable };
+  }
+
+  const api = { CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions };
   if (typeof module !== "undefined") module.exports = api;
   root.PCBuildTN = api;
 })(typeof window !== "undefined" ? window : globalThis);

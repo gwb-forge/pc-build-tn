@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """PC Build TN price scraper (stdlib only, no pip installs needed).
 
-Fetches component listings from Tunisian stores (Tunisianet, Spacenet, Wiki),
+Fetches component listings from Tunisian stores (Tunisianet, Spacenet, Wiki,
+SBS Informatique, Mega PC),
 curates them into data/products.json + data/products.js.
 
 Safety rules for scheduled runs:
@@ -11,11 +12,15 @@ Safety rules for scheduled runs:
 - If every store fails, exit non-zero and change nothing.
 - Products are validated (required fields, price > 0) before writing;
   writes are atomic (temp file + rename).
-- MyTek is not scraped: it answers scraping with HTTP 403, so it is simply
-  absent from STORES (there is no MyTek handling to "skip gracefully").
+- MyTek and Skymil (skymil-shop.com) are not scraped: both answer scraping
+  with HTTP 403, so they are absent from STORES. We do not fight bot walls.
+- Mega PC search/category pages are client-rendered, so it is scraped via
+  its public sitemap: candidate product URLs are selected by slug keywords
+  and each product page's JSON-LD offer (name/price/availability) is read.
 """
 import datetime
 import gzip
+import http.client
 import html
 import json
 import pathlib
@@ -38,17 +43,24 @@ STORES = {
     "Spacenet": "https://spacenet.tn/recherche?controller=search&s={q}",
     "Tunisianet": "https://www.tunisianet.com.tn/recherche?controller=search&s={q}",
     "Wiki": "https://wiki.tn/?s={q}&post_type=product",
+    "SBS": "https://www.sbsinformatique.com/recherche?controller=search&s={q}",
+    "MegaPC": None,  # sitemap + product-page JSON-LD, see scrape_megapc()
 }
 QUERIES = {
     "cpu": ["ryzen 5 5600", "ryzen 5 5500", "ryzen 5 7500", "i5 12400F", "i3 12100F", "ryzen 7 5700"],
     "motherboard": ["carte mere B550", "carte mere B650", "carte mere H610", "carte mere B760", "carte mere A520"],
-    "ram": ["barrette memoire DDR4 16Go", "barrette memoire DDR5 16Go", "barrette memoire DDR4 32Go", "barrette memoire DDR5 32Go"],
+    "ram": ["barrette memoire DDR4 16Go", "barrette memoire DDR5 16Go",
+            "barrette memoire DDR4 32Go", "barrette memoire DDR5 32Go",
+            "kit memoire DDR4 2x8Go", "kit memoire DDR5 2x16Go",
+            "barrette memoire DDR4 2x16Go", "barrette memoire DDR5 2x8Go"],
     "gpu": ["RTX 4060", "RX 6600", "RTX 3050", "GTX 1660 super"],
     "ssd": ["SSD NVMe 1To", "SSD NVMe 512Go"],
     "psu": ["alimentation 650W 80 plus", "alimentation 550W 80 plus"],
     "case": ["boitier gamer ATX"],
+    "cooler": ["refroidisseur processeur AM4 AM5", "ventirad CPU LGA1700",
+               "refroidisseur CPU air cooler"],
 }
-CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case"]
+CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"]
 
 
 def fetch(url):
@@ -71,7 +83,8 @@ def fetch(url):
             last_err = e
             if e.code < 500:  # 403/404 etc: retrying will not help
                 raise
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (urllib.error.URLError, TimeoutError, OSError,
+                http.client.HTTPException) as e:  # incl. IncompleteRead (SBS gzip)
             last_err = e
         if attempt < MAX_RETRIES:
             time.sleep(2 * (attempt + 1))
@@ -164,16 +177,116 @@ def parse_wiki(page):
     return out
 
 
+def parse_sbs(page):
+    """SBS PrestaShop theme: product-title h6 + price span in TND.
+
+    Search pages prepend ~10 unrelated popup products and repeat each
+    result (grid/list/popup); curation filters the noise and dedup by
+    URL collapses repeats. No stock markup observed: stock unknown.
+    """
+    out = []
+    for m in re.finditer(
+            r'product-title"><a href="([^"]+)"><h6>([^<]+)</h6></a></div>'
+            r'.*?<span class="price">\s*([\d\s\u202f.,]+)(?:&nbsp;|\s)*(?:TND|DT)',
+            page, re.S):
+        out.append((m.group(2), m.group(1), m.group(3), None))
+    return out
+
+
+# Mega PC: sitemap slug keywords per category (candidate selection only;
+# name/price/stock always come from the product page JSON-LD offer).
+MEGAPC_SLUGS = {
+    "cpu": [r"ryzen-[57]-\d{4}", r"core-i[357]-\d{4,5}", r"processeur"],
+    "motherboard": [r"\b[abhxz]\d{3}m?\b", r"carte-mere"],
+    "ram": [r"bar+ette-memoire", r"memoire.*ddr[45]", r"ddr[45].*\d+gb", r"ram.*ddr[45]"],
+    "gpu": [r"rtx-\d{4}", r"rx-\d{4}", r"carte-graphique"],
+    "ssd": [r"ssd.*nvme", r"nvme.*ssd"],
+    "psu": [r"alimentation.*\d{3}w", r"\d{3}w.*80", r"bloc-d-alimentation"],
+    "case": [r"^boitier", r"boitier.*(atx|gamer|gaming|moyen-tour)"],
+    "cooler": [r"refroidisseur.*(processeur|cpu)", r"ventirad", r"cpu-cooler", r"air-cooler"],
+}
+MEGAPC_BAD_SLUG = re.compile(
+    r"pc-gamer|pc-portable|build|bundle|pack|setup|portable|smartphone|"
+    r"tablette|casque|clavier|souris|ecran|monitor", re.I)
+
+
+def parse_megapc_product(page, url):
+    """Read schema.org Product JSON-LD from a Mega PC product page."""
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try:
+            data = json.loads(m.group(1))
+        except ValueError:
+            continue
+        if data.get("@type") != "Product":
+            continue
+        offers = data.get("offers") or {}
+        price = offers.get("price")
+        name = data.get("name") or ""
+        # Strip store suffix " -  MEGA PC | PC GAMER TUNISIE | ..."
+        name = re.split(r"\s+-\s+MEGA PC\b", name)[0].strip()
+        if not name or price is None:
+            return None
+        avail = str(offers.get("availability", ""))
+        stock = "En stock" if avail.endswith("InStock") else \
+            "Rupture de stock" if avail.endswith("OutOfStock") else None
+        return name, offers.get("url") or url, str(price), stock
+    return None
+
+
+def scrape_megapc(max_per_cat=8):
+    """Sitemap discovery + JSON-LD offers. Returns (raw, errors)."""
+    raw, errors = [], []
+    try:
+        sitemap = fetch("https://megapc.tn/sitemap-0.xml")
+    except Exception as e:
+        return raw, [f"sitemap: {e}"]
+    urls = re.findall(r"<loc>(https://megapc\.tn/shop/product/[^<]+)</loc>", sitemap)
+    for cat, patterns in MEGAPC_SLUGS.items():
+        picked = []
+        for url in urls:
+            slug = url.rsplit("/", 1)[-1].lower()
+            if MEGAPC_BAD_SLUG.search(slug):
+                continue
+            if any(re.search(pat, slug) for pat in patterns):
+                picked.append(url)
+            if len(picked) >= max_per_cat:
+                break
+        for url in picked:
+            try:
+                item = parse_megapc_product(fetch(url), url)
+                if item:
+                    name, href, price_text, stock = item
+                    price = parse_price(price_text)
+                    if price is not None and price >= 20:
+                        raw.append({"name": html.unescape(name).strip(),
+                                    "url": href, "price": price, "store": "MegaPC",
+                                    "category": cat, "stock_raw": stock})
+            except Exception as e:
+                errors.append(f"{cat}/{url}: {e}")
+            time.sleep(SLEEP_S)
+    return raw, errors
+
+
 def scrape_store(store):
     """Returns (raw_items, errors). Raw item: dict with name/url/price/store/category/stock_raw."""
+    if store == "MegaPC":
+        return scrape_megapc()
     raw, errors = [], []
     for cat, queries in QUERIES.items():
         for q in queries:
             url = STORES[store].format(q=urllib.parse.quote_plus(q))
             try:
                 page = fetch(url)
-                items = parse_wiki(page) if store == "Wiki" else parse_prestashop(page, store)
-                for name, href, price_text, stock in items[:12]:
+                items = parse_wiki(page) if store == "Wiki" else \
+                    parse_sbs(page) if store == "SBS" else parse_prestashop(page, store)
+                # Dedup repeated listings (SBS repeats each result 3x and
+                # prepends popup noise) before capping per query.
+                seen_urls, unique = set(), []
+                for item in items:
+                    if item[1] not in seen_urls:
+                        seen_urls.add(item[1])
+                        unique.append(item)
+                for name, href, price_text, stock in unique[:30]:
                     price = parse_price(price_text)
                     if price is None or price < 20:
                         continue
@@ -196,10 +309,13 @@ def scrape_store(store):
 # --- name. A CPU/GPU whose model is not in the table is SKIPPED, never
 # --- assigned invented specs (a store typo like "Ryzen 5 7500X3D", which
 # --- is not a real AMD SKU, must not be laundered into authoritative data).
-BAD = re.compile(r"pc portable|pc de bureau|pc gamer|setup|mini pc|so-dimm|pour nb|notebook|"
+BAD = re.compile(r"pc portable|pc de bureau|pc gamer|pc maxbox|pack upgrade|bundle|setup|mini pc|so-?dimm|pour nb|notebook|"
                  r"smartphone|tablette|webcam|casque|écouteur|souris|clavier|imprimante|"
-                 r"haut parleur|chargeur|gloss|fond de teint|convertisseur", re.I)
+                 r"haut parleur|chargeur|gloss|fond de teint|convertisseur|"
+                 r"pâte thermique|pate thermique|refroidisseur pour pc portable|"
+                 r"refroidisseur pc portable|support.*portable", re.I)
 CPU = [  # pattern, modelKey, socket, tdp, cores, perf, igpu
+    (r"5500GT", "ryzen5-5500gt", "AM4", 65, 6, 58, True),
     (r"5600GT", "ryzen5-5600gt", "AM4", 65, 6, 62, True),
     (r"5700G", "ryzen7-5700g", "AM4", 65, 8, 66, True),
     (r"5700X", "ryzen7-5700x", "AM4", 105, 8, 72, False),
@@ -212,7 +328,8 @@ CPU = [  # pattern, modelKey, socket, tdp, cores, perf, igpu
     (r"12400F", "i5-12400f", "LGA1700", 65, 6, 62, False),
     (r"12100F", "i3-12100f", "LGA1700", 58, 4, 48, False)]
 GPU = [(r"4070 SUPER", "rtx4070s", 220, 95), (r"4070", "rtx4070", 200, 90),
-       (r"5070", "rtx5070", 250, 94), (r"5060", "rtx5060", 145, 78),
+       (r"5070", "rtx5070", 250, 94), (r"5060 Ti", "rtx5060ti", 180, 84),
+       (r"5060", "rtx5060", 145, 78), (r"5050", "rtx5050", 130, 62),
        (r"4060 Ti.*16\s*G", "rtx4060ti-16gb", 165, 76),
        (r"4060 Ti", "rtx4060ti-8gb", 160, 74), (r"4060", "rtx4060", 115, 70),
        (r"RX ?7600", "rx7600", 165, 66), (r"RX ?6600", "rx6600", 132, 58),
@@ -292,14 +409,23 @@ def curate(raw):
              else False if r.get("stock_raw") else None}
         n = name.upper()
         if cat == "cpu":
-            if not re.search(r"processeur", name, re.I):
+            if not re.search(r"processeur|ryzen|core i[3579]", name, re.I):
+                continue
+            if re.search(r"pc gamer|pc de bureau|ordinateur", name, re.I):
                 continue
             m = next((c for c in CPU if re.search(c[0], name, re.I)), None)
             if not m:
                 continue
-            p.update(modelKey=m[1], socket=m[2], tdp=m[3], cores=m[4], perf=m[5], igpu=m[6])
+            tray = bool(re.search(r"\btray\b", name, re.I))
+            boxed = bool(re.search(r"\bbox(ed)?\b|wraith|ventirad inclus|"
+                                   r"refroidissement inclus|avec.*refroidissement", name, re.I))
+            p.update(modelKey=m[1], socket=m[2], tdp=m[3], cores=m[4], perf=m[5],
+                     igpu=m[6], tray=tray,
+                     coolerIncluded=False if tray else True if boxed else None)
         elif cat == "motherboard":
-            if not re.search(r"carte m", name, re.I):
+            if not re.search(r"carte m|\b[ABHXZ]\d{3}M?\b", name, re.I):
+                continue
+            if re.search(r"pc gamer|ordinateur", name, re.I):
                 continue
             m = next((c for c in MB if re.search(c[0], name, re.I)), None)
             if not m:
@@ -310,18 +436,34 @@ def curate(raw):
                      formFactor="mATX" if re.search(r"micro|matx|m-atx", name, re.I)
                      or re.search(r"[A-Z]\d{3}M", n) else "ATX")
         elif cat == "ram":
-            if not re.search(r"bar+ette|mémoire|memoire|ram", name, re.I):
+            if not re.search(r"bar+ette|mémoire|memoire|ram|ddr[45]", name, re.I):
                 continue
-            gb = 32 if re.search(r"(2\s*x\s*16|32)\s*Go", name, re.I) else \
-                16 if re.search(r"(2\s*x\s*8|16)\s*Go", name, re.I) else \
-                8 if re.search(r"8\s*Go", name, re.I) else None
-            if not gb or not re.search(r"DDR[45]", n):
+            if re.search(r"pc gamer|ordinateur|carte m|intel core|ryzen|rtx|gtx", name, re.I):
                 continue
-            p.update(modelKey=slugify(name),
+            # Kit notation: 2x16Go, 2*8GB, (2x16), "kit 32Go (2x16)"...
+            kit = re.search(r"(\d)\s*[x*]\s*(\d{1,2})\s*(?:Go|GB)", name, re.I)
+            if kit and int(kit.group(1)) >= 2:
+                sticks, each = int(kit.group(1)), int(kit.group(2))
+                gb = sticks * each
+            else:
+                sticks = 1
+                gb = 32 if re.search(r"32\s*(?:Go|GB)", name, re.I) else \
+                    16 if re.search(r"16\s*(?:Go|GB)", name, re.I) else \
+                    8 if re.search(r"8\s*(?:Go|GB)", name, re.I) else None
+            if gb not in (8, 16, 32) or not re.search(r"DDR[45]", n):
+                continue
+            dual = sticks >= 2
+            mhz = re.search(r"(\d{4})\s*(?:MHz|Mhz|MHZ)", name)
+            speed = int(mhz.group(1)) if mhz else None
+            p.update(modelKey=slugify(name), speedMHz=speed,
                      ramType="DDR5" if "DDR5" in n else "DDR4" if "DDR4" in n else None,
-                     capacityGB=gb, perf={8: 30, 16: 55, 32: 85}[gb])
+                     capacityGB=gb, sticks=sticks, dualChannel=dual,
+                     perf={8: 30, 16: 55, 32: 85}[gb] + (8 if dual else 0)
+                     - (12 if speed and speed < 3000 else 0))
         elif cat == "gpu":
-            if not re.search(r"carte graphique|geforce|radeon", name, re.I):
+            if not re.search(r"carte graphique|geforce|radeon|rtx|gtx|rx ?\d{4}", name, re.I):
+                continue
+            if re.search(r"pc gamer|ordinateur", name, re.I):
                 continue
             m = next((g for g in GPU if re.search(g[0], name, re.I)), None)
             if not m:
@@ -337,7 +479,7 @@ def curate(raw):
                 continue
             p.update(modelKey=slugify(name), capacityGB=gb, perf=70 if gb >= 1000 else 50)
         elif cat == "psu":
-            if not re.search(r"alimentation", name, re.I):
+            if not re.search(r"alimentation|bloc.*\d{3}\s*w|psu|80\s*plus", name, re.I):
                 continue
             w = re.search(r"(\d{3,4})\s*(W|Watts)", name, re.I)
             if not w or int(w.group(1)) < 500 or r["price"] < 90:
@@ -345,10 +487,30 @@ def curate(raw):
             p.update(modelKey=slugify(name), wattage=int(w.group(1)),
                      perf=min(80, int(w.group(1)) // 10))
         elif cat == "case":
-            if not re.search(r"bo[iî]tier", name, re.I):
+            if not re.search(r"bo[iî]tier|case", name, re.I):
+                continue
+            if re.search(r"bo[iî]tier externe|disque", name, re.I):
                 continue
             p.update(modelKey=slugify(name), perf=40,
                      formFactors=case_form_factors(name))
+        elif cat == "cooler":
+            if not re.search(r"refroidisseur|ventirad|cooler|watercooling|aio", name, re.I):
+                continue
+            if re.search(r"portable|laptop|bo[iî]tier|ventilateur de bo", name, re.I):
+                continue
+            sockets = []
+            if re.search(r"AM4", n):
+                sockets.append("AM4")
+            if re.search(r"AM5", n):
+                sockets.append("AM5")
+            if re.search(r"LGA\s?1700|\b1700\b", n):
+                sockets.append("LGA1700")
+            # Many air coolers state Intel+AMD without socket numbers.
+            if not sockets and re.search(r"intel.*amd|amd.*intel", name, re.I):
+                sockets = ["AM4", "AM5", "LGA1700"]
+            p.update(modelKey=slugify(name), perf=45, sockets=sockets,
+                     coolerType="liquid" if re.search(r"water|liquid|aio|240|360", name, re.I)
+                     else "air")
         out.append(p)
     # dedup same store+url, cap per category (cheapest first, max 2 per model+store)
     seen = {(p["store"], p["url"]): p for p in out}
@@ -363,12 +525,12 @@ def curate(raw):
             k = (core, p["store"])
             # Same store listing the same case/board twice (e.g. MSI MAG
             # FORGE M100R twice at Tunisianet) is one product, keep cheapest.
-            limit = 1 if cat in ("case", "motherboard") else 2
+            limit = 1 if cat in ("case", "motherboard", "cooler") else 2
             if per_model.get(k, 0) >= limit:
                 continue
             per_model[k] = per_model.get(k, 0) + 1
             kept.append(p)
-            if len(kept) >= 20:
+            if len(kept) >= 80:
                 break
         final += kept
     return final
@@ -380,7 +542,9 @@ def _subgroup(p):
     if cat in ("cpu", "motherboard"):
         return (p.get("socket"), p.get("ramType"))
     if cat == "ram":
-        return (p.get("ramType"), p.get("capacityGB"))
+        return (p.get("ramType"), p.get("capacityGB"), p.get("sticks", 1))
+    if cat == "cooler":
+        return (tuple(p.get("sockets", [])),)
     if cat == "gpu":
         return (p.get("modelKey"),)
     if cat == "ssd":
@@ -397,7 +561,7 @@ def cap_categories(products, cap=24):
         groups = {}
         for p in sorted((x for x in products if x["category"] == cat),
                         key=lambda x: x["price"]):
-            groups.setdefault(_subgroup(p), []).append(p)
+            groups.setdefault((_subgroup(p), p["store"]), []).append(p)  # store diversity too
         kept = []
         while len(kept) < cap and any(groups.values()):
             for key in list(groups):

@@ -42,9 +42,11 @@ assert(issues.some((i) => i.level === "error" && /socket/i.test(i.message)), "AM
 assert(issues.some((i) => i.level === "error" && /DDR4/.test(i.message)), "DDR4 RAM + DDR5 board = RAM error");
 const nr400 = P.find((p) => /NR400/.test(p.name));
 const atxBoard = P.find((p) => p.category === "motherboard" && p.formFactor === "ATX");
-assert(nr400 && nr400.formFactors.join() === "mATX", "NR400 is mATX only");
-assert(E.checkCompatibility({ motherboard: atxBoard, case: nr400 })
-  .some((i) => i.level === "error"), "ATX board + NR400 = form factor error");
+if (nr400) assert(nr400.formFactors.join() === "mATX", "NR400 is mATX only");
+else console.log("  info - NR400 not in current dataset (capped out)");
+assert(E.checkCompatibility({ motherboard: atxBoard,
+  case: { name: "mATX-only case", category: "case", price: 1, formFactors: ["mATX"] } })
+  .some((i) => i.level === "error"), "ATX board + mATX-only case = form factor error");
 const unknownCase = P.find((p) => p.category === "case" && (!p.formFactors || !p.formFactors.length));
 const unknownIssues = E.checkCompatibility({ motherboard: atxBoard, case: unknownCase || { formFactors: [] } });
 assert(unknownIssues.some((i) => i.level === "warn" && /case size unknown/i.test(i.message)),
@@ -88,6 +90,62 @@ bad = {k:(parse_price(k),v) for k,v in cases.items() if parse_price(k)!=v}
 print("BAD",bad) if bad else print("ALL OK")
 `], { cwd: __dirname + "/..", encoding: "utf8" });
 assert(py.includes("ALL OK"), "parse_price handles Tunisian formats " + py.trim());
+
+// --- Phase B: RAM kits, cooler, delivery, single-store ---
+const kitRam = P.filter((p) => p.category === "ram" && (p.dualChannel || (p.sticks || 1) >= 2));
+assert(P.filter((p) => p.category === "ram").every((p) => "sticks" in p && "dualChannel" in p),
+  "every RAM listing labelled sticks/dualChannel");
+console.log(`  info - dual-channel kits in data: ${kitRam.length} (${kitRam.map((p) => p.capacityGB + "GB@" + p.store).join(", ") || "none"})`);
+const coolers = P.filter((p) => p.category === "cooler" && p.inStock !== false);
+assert(coolers.length > 0, `cooler category populated (${coolers.length} available)`);
+for (const u of ["gaming", "editing", "coding"]) {
+  const r = E.bestBuild(P, 4000, u);
+  if (r && kitRam.some((k) => k.ramType === r.build.ram.ramType && k.capacityGB >= 16)) {
+    assert(r.build.ram.dualChannel || (r.build.ram.sticks || 1) >= 2 || r.build.ram.capacityGB >= 32,
+      `${u} 4000 prefers dual-channel kit (chose ${r.build.ram.name})`);
+  }
+  if (r && r.build.cpu && (r.build.cpu.tray || /tray/i.test(r.build.cpu.name))) {
+    assert(!!r.build.cooler, `${u} Tray build includes cooler in total`);
+  }
+}
+assert(E.checkCompatibility({ ram: { capacityGB: 16, sticks: 1, dualChannel: false } })
+  .some((i) => i.level === "warn" && /single-channel/i.test(i.message)), "single-stick RAM warns");
+assert(E.checkCompatibility({ ram: { capacityGB: 32, sticks: 2, dualChannel: true } })
+  .some((i) => i.level === "ok" && /dual-channel/i.test(i.message)), "dual-channel kit ok");
+assert(E.checkCompatibility({ cpu: { socket: "AM5", name: "x Tray", tray: true },
+    cooler: { sockets: ["AM4"], name: "c" } })
+  .some((i) => i.level === "error" && /will not mount/i.test(i.message)), "cooler socket mismatch errors");
+assert(E.checkCompatibility({ cpu: { socket: "AM4", name: "x Tray", tray: true },
+    cooler: { sockets: [], name: "c" } })
+  .some((i) => i.level === "warn" && /socket support unknown/i.test(i.message)), "unknown cooler sockets warn");
+// Delivery math
+assert(E.deliveryFor("Tunisianet", 299) === 8 && E.deliveryFor("Tunisianet", 300) === 0,
+  "Tunisianet delivery free from 300 DT");
+assert(E.deliveryFor("Spacenet", 100) === 7 && E.deliveryFor("Spacenet", 500) === 0,
+  "Spacenet delivery 7 DT, free from 300 DT");
+assert(E.deliveryFor("Wiki", 1000) === 7, "Wiki delivery estimate 7 DT");
+const splitOpt = E.optionTotals({ cpu: { price: 400, store: "Wiki" },
+  gpu: { price: 1000, store: "Tunisianet" }, ram: { price: 100, store: "Wiki" } });
+assert(splitOpt.parts === 1500 && splitOpt.delivery === 7 && splitOpt.grand === 1507
+  && splitOpt.storeCount === 2, `split totals parts+delivery (${JSON.stringify(splitOpt)})`);
+// Purchasing options: split + single-store, honest unavailable
+const gaming2500 = E.bestBuild(P, 2500, "gaming");
+const purch = E.purchasingOptions(P, 2500, "gaming", gaming2500);
+assert(purch.options.some((o) => o.kind === "split"), "purchasing options include split");
+assert(purch.options.every((o) => o.grand === o.parts + o.delivery),
+  "every purchasing option grand = parts + delivery");
+for (const o of purch.options.filter((o) => o.kind === "single")) {
+  assert(Object.values(o.build).every((part) => !part || part.store === o.store),
+    `single-store option ${o.store} uses only that store`);
+  assert(E.isCompatible(o.build), `single-store option ${o.store} compatible`);
+}
+console.log("  info - purchasing options gaming 2500:",
+  purch.options.map((o) => `${o.label}=${o.grand}DT(parts ${o.parts}+del ${o.delivery})`).join(" | "),
+  "| unavailable:", purch.unavailable.map((u) => `${u.store}:${u.reason}`).join("; ") || "none");
+const storesInData = [...new Set(P.map((p) => p.store))];
+console.log("  info - stores in data:", storesInData.join(", "));
+assert(storesInData.includes("SBS") || storesInData.includes("MegaPC"),
+  "at least one Phase B store present in data");
 
 if (failures) { console.error(`\n${failures} assertion(s) FAILED`); process.exit(1); }
 console.log("\nAll assertions passed.");

@@ -13,13 +13,27 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
   possible build for that use case instead of faking one. A default build
   loads immediately; budget/use-case live in the URL for sharing
   (copy link / WhatsApp).
-- **🧩 Parts mode** — pick your own components and get plain-language
-  compatibility verdicts: CPU socket vs motherboard, DDR4 vs DDR5,
-  PSU wattage vs estimated draw (CPU + GPU + 150 W headroom), form factor,
-  Tray-CPU cooler warning, and unknown-case-size warning. Shows the total;
-  for CPU/GPU/motherboard it also shows other stores' offers for the same
-  model (RAM/SSD/PSU/case listings are not model-matched, so no such claim
-  is made for them).
+- **🧩 Parts mode** — pick your own components (including an optional CPU
+  cooler) and get plain-language compatibility verdicts: CPU socket vs
+  motherboard, DDR4 vs DDR5, PSU wattage vs estimated draw (CPU + GPU +
+  150 W headroom), form factor, cooler socket support, Tray-CPU cooler
+  warning, single-channel RAM warning, and unknown-case-size warning.
+  Shows the total with estimated delivery; for CPU/GPU/motherboard it also
+  shows other stores' offers for the same model (RAM/SSD/PSU/case/cooler
+  listings are not model-matched, so no such claim is made for them).
+- **🧾 Purchasing options** — budget mode compares the cheapest split
+  across stores against the cheapest complete single-store build per store,
+  each with parts total + estimated delivery + grand total, and says
+  honestly when a store cannot complete the build within budget (and why).
+  Delivery estimates: Tunisianet and Spacenet publish free delivery from
+  300 DT (8/7 DT below), Wiki publishes ~7 DT for small items; SBS and
+  Mega PC fees are unverified and estimated at 8 DT. Confirm with the store.
+- **RAM kits + coolers** — RAM is modelled as kits: 2-stick dual-channel
+  kits are parsed (2x8, 2x16…), labelled, and preferred by the optimizer
+  for gaming/editing/coding; single sticks are labelled single-channel
+  and warned about. CPU coolers are a real category: a Tray CPU build
+  must include the cheapest compatible cooler in its total, boxed CPUs
+  note the included stock cooler.
 - **Use-case balance** — the same budget builds different PCs:
   - 🎮 **Gaming**: GPU first, then CPU, 16 GB RAM, fast NVMe
   - 🎬 **Video editing**: CPU cores + 32 GB RAM + large fast storage, GPU second
@@ -36,15 +50,17 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
 
 ## Data & daily auto-update
 
-Prices come from real Tunisian store search pages: **Tunisianet**, **Spacenet**,
-and **Wiki**. Every price, name, URL, and stock flag comes from a fetched page.
-Stock status is declared mostly by Wiki (and even there a few listings carry
-no stock markup); Spacenet/Tunisianet listings are "stock unknown". Specs
-(socket, RAM type, TDP, cores) and the performance index are derived from
-lookup tables in `scripts/scrape.py` keyed by model name — a CPU/GPU model
-that isn't in the table is skipped, never assigned invented specs. MyTek is
-not scraped: it answers scraping with HTTP 403, so it is absent from the
-store list.
+Prices come from real Tunisian stores: **Tunisianet**, **Spacenet**, **Wiki**,
+**SBS Informatique** (search pages), and **Mega PC** (public sitemap for
+discovery + each product page's JSON-LD offer, since its search/category
+pages are client-rendered). Every price, name, URL, and stock flag comes
+from a fetched page. Stock status is declared by Wiki and Mega PC (with a
+few listings carrying no stock markup); Spacenet/Tunisianet/SBS listings
+are "stock unknown". Specs (socket, RAM type, TDP, cores) and the
+performance index are derived from lookup tables in `scripts/scrape.py`
+keyed by model name — a CPU/GPU model that isn't in the table is skipped,
+never assigned invented specs. MyTek and Skymil (skymil-shop.com) are not
+scraped: both answer scraping with HTTP 403, and we don't fight bot walls.
 
 The library updates itself: a GitHub Actions workflow
 (`.github/workflows/update-prices.yml`) runs the scraper daily at 06:00 Tunis
@@ -74,7 +90,9 @@ python3 scripts/scrape.py
 
 Run the tests (smoke builds plus assertions: budgets respected, minimum
 budgets, incompatible combos flagged, XSS escaping, same-model matching,
-RTX 3050 6 GB/8 GB split, Tunisian price parsing; exits non-zero on failure):
+RTX 3050 6 GB/8 GB split, Tunisian price parsing, dual-channel preference,
+Tray total includes cooler, delivery math, single-store options;
+exits non-zero on failure):
 
 ```bash
 node scripts/test.js
@@ -92,16 +110,20 @@ install + offline prices, then price-drop and stock alerts.
   unknown; Spacenet/Tunisianet listings show "stock unknown" and are treated
   as available — always confirm on the store page.
 - Same-model price comparison only covers CPU, GPU (incl. VRAM variant), and
-  motherboard. RAM is modelled as single listings (no dual-channel kit logic
-  yet) and there is no cooler category — Tray CPUs are flagged instead.
-- Delivery fees are not included; cheapest-per-part may span several stores
-  (the UI warns about this).
+  motherboard.
+- Dual-channel kits are only as available as the stores list them: at
+  scrape time most 2-stick kits were out of stock, so some builds honestly
+  fall back to a single stick with a warning.
+- Cooler socket support is parsed from listing titles; many listings don't
+  state it, so those coolers carry an "unknown — confirm fit" warning.
+- Delivery in purchasing options is an estimate (see above), not a quote;
+  SBS/Mega PC fees are unverified.
 - Prices are a daily snapshot; Tunisian component prices (RAM/SSD especially)
   move fast.
 - The performance index is derived from lookup tables in the scraper
   (per model class for CPU/GPU, per capacity for RAM/SSD), not benchmarks.
-- Cooler, monitor, Windows licence, PSU quality, and GPU length clearance
-  are not covered yet.
+- Monitor, Windows licence, PSU quality, and GPU length clearance are not
+  covered yet.
 
 ## License
 

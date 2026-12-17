@@ -1,5 +1,6 @@
 const { CATEGORIES, USE_CASES, esc, shortName, checkCompatibility, totalPrice,
-        bestBuild, cheapestBuild, alternativesFor } = window.PCBuildTN;
+        bestBuild, cheapestBuild, alternativesFor, purchasingOptions,
+        optionTotals, DELIVERY } = window.PCBuildTN;
 const DATA = window.PC_BUILD_TN_DATA;
 const products = DATA.products;
 document.getElementById("fetchDate").textContent = DATA.fetchedAt || "unknown date";
@@ -15,17 +16,25 @@ const stockBadge = (p) => p.inStock === true
     ? '<span class="badge out">out of stock (excluded)</span>'
     : '<span class="badge unknown">stock unknown — confirm</span>';
 const CAT_LABEL = { cpu: "CPU", motherboard: "Motherboard", ram: "RAM", gpu: "GPU",
-                    ssd: "SSD", psu: "PSU", case: "Case" };
+                    ssd: "SSD", psu: "PSU", case: "Case", cooler: "Cooler" };
 
 function buildTable(build) {
   let cards = "";
   for (const cat of CATEGORIES) {
     const p = build[cat];
     if (!p) {
+      const label = cat === "gpu" ? "Integrated graphics (no GPU)"
+        : cat === "cooler" ? (build.cpu?.coolerIncluded === true
+            ? "Stock cooler included with boxed CPU" : "No separate cooler selected")
+        : "—";
       cards += `<div class="part"><div class="part-cat">${CAT_LABEL[cat]}</div>
-        <div class="part-main">Integrated graphics (no GPU)</div><div class="price">0 DT</div></div>`;
+        <div class="part-main">${esc(label)}</div><div class="price">0 DT</div></div>`;
       continue;
     }
+    const ramNote = cat === "ram"
+      ? `<div class="alt">${p.dualChannel || (p.sticks || 1) >= 2
+          ? `Dual-channel kit: ${p.sticks || 2} sticks, ${p.capacityGB}GB total`
+          : `Single stick, single-channel (${p.capacityGB}GB)`}</div>` : "";
     const alt = alternativesFor(products, p)[0];
     const note = alt
       ? `<div class="alt">${alt.price < p.price ? "Cheaper same model" : "Same model also"} at
@@ -33,7 +42,7 @@ function buildTable(build) {
     cards += `<div class="part">
       <div class="part-cat">${CAT_LABEL[cat]}</div>
       <div class="part-main"><a href="${esc(p.url)}" target="_blank" rel="noopener"
-        title="${esc(p.name)}">${esc(shortName(p.name))}</a>${note}
+        title="${esc(p.name)}">${esc(shortName(p.name))}</a>${ramNote}${note}
         <div class="part-store">${esc(p.store)} ${stockBadge(p)}</div></div>
       <div class="price">${fmt(p.price)}</div></div>`;
   }
@@ -45,11 +54,29 @@ function issuesHtml(build) {
     `<div class="issue ${i.level}">${i.level === "error" ? "❌" : i.level === "warn" ? "⚠️" : "✅"} ${esc(i.message)}</div>`).join("");
 }
 
+function purchasingHtml(budget, useCase, result) {
+  const { options, unavailable } = purchasingOptions(products, budget, useCase, result);
+  if (!options.length) return "";
+  const best = options[0].grand;
+  const rows = options.map((o) => `<div class="part">
+      <div class="part-cat">${o.kind === "split" ? "Split" : "Single store"}</div>
+      <div class="part-main"><b>${esc(o.label)}</b>
+        <div class="part-store">${o.storeCount} store${o.storeCount > 1 ? "s" : ""} (${esc(o.stores.join(", "))}) ·
+        parts ${fmt(o.parts)} + est. delivery ${fmt(o.delivery)}${o.grand === best ? " · 🏆 cheapest overall" : ` · +${fmt(o.grand - best)} vs cheapest`}</div></div>
+      <div class="price">${fmt(o.grand)}</div></div>`).join("");
+  const un = unavailable.length
+    ? `<p><small>Cannot complete this build within budget: ${unavailable.map((u) =>
+        `${esc(u.store)} (${esc(u.reason)})`).join("; ")}.</small></p>` : "";
+  return `<h3>🧾 Purchasing options (with estimated delivery)</h3><div class="parts">${rows}</div>
+    <p><small>Delivery is an estimate per store order — Tunisianet/Spacenet publish free delivery from 300 DT,
+    Wiki ~7 DT; SBS/MegaPC estimated at 8 DT. Confirm delivery with the store before buying.</small></p>${un}`;
+}
+
 function singleStoreNote(build) {
-  const stores = [...new Set(CATEGORIES.map((c) => build[c]?.store).filter(Boolean))];
-  return stores.length > 1
-    ? `<p>🧾 Cheapest-per-part uses ${stores.length} stores (${esc(stores.join(", "))}). Delivery fees per store are not included — sometimes one store for everything wins after delivery.</p>`
-    : `<p>🧾 Everything from one store: ${esc(stores[0] || "")} — one delivery fee.</p>`;
+  const o = optionTotals(build);
+  return `<p>🧾 ${o.storeCount} store${o.storeCount > 1 ? "s" : ""} (${esc(o.stores.join(", "))}):
+    parts ${fmt(o.parts)} + estimated delivery ${fmt(o.delivery)} = <b>${fmt(o.grand)}</b>.
+    Delivery is an estimate — confirm with the store.</p>`;
 }
 
 // Tabs
@@ -86,8 +113,8 @@ function runBudget(pushUrl = true) {
       .map((c) => `${CAT_LABEL[c]} ${Math.round(result.build[c].price / result.total * 100)}%`).join(" · ");
     el.innerHTML = `<div class="issue ok">⚖️ <b>${esc(USE_CASES[useCase].label)} balance:</b> ${esc(USE_CASES[useCase].explain)}<br><small>Budget split: ${esc(split)}</small></div>`
       + buildTable(result.build)
-      + `<div class="total">Total: ${fmt(result.total)} <small>(budget ${fmt(budget)}, left ${fmt(budget - result.total)})</small></div>`
-      + singleStoreNote(result.build) + issuesHtml(result.build) + shareHtml;
+      + `<div class="total">Parts total: ${fmt(result.total)} <small>(budget ${fmt(budget)}, left ${fmt(budget - result.total)} before delivery)</small></div>`
+      + purchasingHtml(budget, useCase, result) + issuesHtml(result.build) + shareHtml;
   }
   const copyBtn = document.getElementById("copyLink");
   if (copyBtn) copyBtn.onclick = async () => {
