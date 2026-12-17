@@ -1,0 +1,54 @@
+name: Update prices
+
+on:
+  schedule:
+    # Daily 05:00 UTC = 06:00 in Tunis (UTC+1, no DST)
+    - cron: "0 5 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax-check site JavaScript
+        run: |
+          node --check app.js
+          node --check engine.js
+          node scripts/test.js
+
+      # Stdlib-only scraper: no pip installs. Exits non-zero and changes
+      # nothing if every store fails; keeps last good data per failed store.
+      - name: Scrape latest prices
+        run: python3 scripts/scrape.py
+
+      - name: Commit data changes (only if changed)
+        run: |
+          if git diff --quiet -- data/products.json data/products.js; then
+            echo "No price changes today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/products.json data/products.js
+          git commit -m "Update prices $(date -u +%F)"
+          git push
