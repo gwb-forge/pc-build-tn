@@ -1,0 +1,18 @@
+body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;background:#0f1420;color:#e8ecf4}
+h1{margin-bottom:4px} header p{color:#9fb0c9}
+.tab{background:#1b2438;color:#e8ecf4;border:1px solid #33415e;padding:10px 16px;border-radius:10px;cursor:pointer;margin-right:8px}
+.tab.active{background:#2563eb;border-color:#2563eb}
+section{background:#161e30;border:1px solid #263350;border-radius:14px;padding:16px;margin-top:16px}
+input,select{background:#0f1420;color:#e8ecf4;border:1px solid #33415e;border-radius:8px;padding:8px;margin:4px}
+button#findBuild{background:#16a34a;color:#fff;border:0;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:8px;border-bottom:1px solid #263350;text-align:left;vertical-align:top}
+a{color:#60a5fa}.price{font-weight:700;white-space:nowrap}
+.badge{font-size:.75em;padding:2px 7px;border-radius:99px;background:#14532d;color:#86efac}
+.badge.out{background:#7f1d1d;color:#fca5a5}.badge.unknown{background:#3f3f46;color:#d4d4d8}
+.total{font-size:1.25em;font-weight:800;margin-top:12px}
+.issue{padding:8px 12px;border-radius:8px;margin:6px 0}
+.issue.error{background:#450a0a;color:#fecaca}.issue.warn{background:#451a03;color:#fed7aa}.issue.ok{background:#052e16;color:#bbf7d0}
+.picker{display:flex;align-items:center;gap:8px;margin:8px 0}.picker label{width:110px;text-transform:capitalize}
+.picker select{flex:1}
+</style>

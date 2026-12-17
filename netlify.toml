@@ -1,0 +1,12 @@
+# PC Build TN is a static site: no build step, publish the repo root.
+# Netlify redeploys automatically on every push, including the daily
+# price-update commits from GitHub Actions.
+[build]
+  publish = "."
+  command = ""
+
+# Price data changes daily; keep its cache short so visitors see fresh prices.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Build TN — compatible builds, cheapest Tunisian prices</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🖥️ PC Build TN</h1>
+  <p>Compatible PC builds with the cheapest in-stock prices across Tunisian stores.
+     Prices fetched <span id="fetchDate"></span> — always confirm on the store page before buying.</p>
+</header>
+
+<nav>
+  <button id="tabBudget" class="tab active">💰 I have a budget</button>
+  <button id="tabParts" class="tab">🧩 I picked my parts</button>
+</nav>
+
+<section id="budgetMode">
+  <label>Budget (DT) <input id="budget" type="number" value="2500" min="800" step="50"></label>
+  <label>Use
+    <select id="useCase"><option value="gaming">🎮 Gaming</option><option value="editing">🎬 Video editing</option><option value="coding">💻 Coding</option><option value="office">🏢 Office / general</option></select>
+  </label>
+  <button id="findBuild">Find my build</button>
+  <div id="budgetResult"></div>
+</section>
+
+<section id="partsMode" hidden>
+  <div id="pickers"></div>
+  <div id="partsResult"></div>
+</section>
+
+<footer><small>Out-of-stock listings are excluded from “cheapest”. Delivery fees are not included.</small></footer>
+<script src="data/products.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
