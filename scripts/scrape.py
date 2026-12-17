@@ -109,7 +109,8 @@ def parse_price(text):
         parts = p.split(".")
         if len(parts) > 2:  # 1.499.000 style grouping
             if all(len(x) == 3 for x in parts[1:]):
-                return float("".join(parts[:-1])) if parts[-1] == "000" else float("".join(parts))
+                # "1.499.500" = 1499.500 DT: last group is millimes.
+                return float("".join(parts)) / 1000
             return None
         head, tail = parts
         if len(tail) == 3 and tail.isdigit():
@@ -125,11 +126,9 @@ def parse_price(text):
 
 def parse_prestashop(page, store):
     out = []
-    for m in re.finditer(
-            r'class="product_name"\s*><a href="([^"]+)">\s*([^<]+)</a>.*?class="price">\s*([\d\s\u202f.,]+)\s*DT',
-            page, re.S):
-        out.append((m.group(2), m.group(1), m.group(3), None))
     if store == "Tunisianet":
+        # Specific parser first (carries stock); generic regex would
+        # duplicate the same listings without stock, so never run both.
         for m in re.finditer(
                 r'<a[^>]+href="(https://www\.tunisianet\.com\.tn/[^"]+\.html)"[^>]*title="([^"]{8,140})"[^>]*>.*?'
                 r'(En stock|Rupture de stock|Hors stock|stock_availability).*?itemprop="price" class="price">\s*([\d\s\u202f.,]+)\s*DT',
@@ -140,6 +139,11 @@ def parse_prestashop(page, store):
                     r'class="h3 product-title"[^>]*><a href="([^"]+)"[^>]*>([^<]+)</a>.*?class="price">\s*([\d\s\u202f.,]+)\s*DT',
                     page, re.S):
                 out.append((m.group(2), m.group(1), m.group(3), None))
+        return out
+    for m in re.finditer(
+            r'class="product_name"\s*><a href="([^"]+)">\s*([^<]+)</a>.*?class="price">\s*([\d\s\u202f.,]+)\s*DT',
+            page, re.S):
+        out.append((m.group(2), m.group(1), m.group(3), None))
     return out
 
 
@@ -300,7 +304,7 @@ def curate(raw):
             m = next((c for c in MB if re.search(c[0], name, re.I)), None)
             if not m:
                 continue
-            ram_type = m[2] or ("DDR5" if "DDR5" in n else "DDR4")
+            ram_type = m[2] or ("DDR5" if "DDR5" in n else "DDR4" if "DDR4" in n else None)
             p.update(modelKey=motherboard_model_key(name, ram_type), socket=m[1],
                      ramType=ram_type, perf=m[3],
                      formFactor="mATX" if re.search(r"micro|matx|m-atx", name, re.I)
@@ -314,7 +318,7 @@ def curate(raw):
             if not gb or not re.search(r"DDR[45]", n):
                 continue
             p.update(modelKey=slugify(name),
-                     ramType="DDR5" if "DDR5" in n else "DDR4",
+                     ramType="DDR5" if "DDR5" in n else "DDR4" if "DDR4" in n else None,
                      capacityGB=gb, perf={8: 30, 16: 55, 32: 85}[gb])
         elif cat == "gpu":
             if not re.search(r"carte graphique|geforce|radeon", name, re.I):

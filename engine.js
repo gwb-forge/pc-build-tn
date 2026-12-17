@@ -32,7 +32,7 @@
     }
     if (ram && mb && ram.ramType && mb.ramType && ram.ramType !== mb.ramType) {
       issues.push({ level: "error", message: `RAM is ${ram.ramType} but the motherboard only takes ${mb.ramType}. They are physically different sticks and will not fit.` });
-    } else if (ram && mb) {
+    } else if (ram && mb && ram.ramType && mb.ramType) {
       issues.push({ level: "ok", message: `RAM type ${ram.ramType} matches the motherboard.` });
     }
     if (psu && (cpu || gpu)) {
@@ -43,7 +43,7 @@
         issues.push({ level: "ok", message: `Power supply ${psu.wattage}W covers the estimated ${need}W draw with headroom.` });
       }
     }
-    if (mb && pcCase && mb.formFactor && pcCase.formFactors && !pcCase.formFactors.includes(mb.formFactor)) {
+    if (mb && pcCase && mb.formFactor && pcCase.formFactors && pcCase.formFactors.length > 0 && !pcCase.formFactors.includes(mb.formFactor)) {
       issues.push({ level: "error", message: `Motherboard is ${mb.formFactor} but the case only fits ${pcCase.formFactors.join("/")}.` });
     }
     if (cpu && /\btray\b/i.test(cpu.name || "")) {

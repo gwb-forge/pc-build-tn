@@ -46,9 +46,11 @@ assert(nr400 && nr400.formFactors.join() === "mATX", "NR400 is mATX only");
 assert(E.checkCompatibility({ motherboard: atxBoard, case: nr400 })
   .some((i) => i.level === "error"), "ATX board + NR400 = form factor error");
 const unknownCase = P.find((p) => p.category === "case" && (!p.formFactors || !p.formFactors.length));
-assert(!unknownCase || E.checkCompatibility({ motherboard: atxBoard, case: unknownCase })
-  .some((i) => i.level === "warn" && /case size unknown/i.test(i.message)),
+const unknownIssues = E.checkCompatibility({ motherboard: atxBoard, case: unknownCase || { formFactors: [] } });
+assert(unknownIssues.some((i) => i.level === "warn" && /case size unknown/i.test(i.message)),
   "unknown case size warns instead of claiming compatible");
+assert(!unknownIssues.some((i) => i.level === "error"),
+  "unknown case formFactors [] is warning-only, no false 'case only fits .' error");
 // Tray warning
 const tray = P.find((p) => p.category === "cpu" && /tray/i.test(p.name));
 assert(tray && E.checkCompatibility({ cpu: tray })
@@ -81,7 +83,7 @@ const py = execFileSync("python3", ["-c", `
 import sys; sys.path.insert(0, "scripts")
 from scrape import parse_price
 cases = {"1.499":1499,"1.499,000":1499,"1 499,000 DT":1499,"1499.000":1499,
-         "699.000":699,"289,500":289.5,"319":319}
+         "699.000":699,"289,500":289.5,"319":319,"1.499.500":1499.5,"1.499.000":1499}
 bad = {k:(parse_price(k),v) for k,v in cases.items() if parse_price(k)!=v}
 print("BAD",bad) if bad else print("ALL OK")
 `], { cwd: __dirname + "/..", encoding: "utf8" });
