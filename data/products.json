@@ -1011,6 +1011,23 @@
    "id": "p59"
   },
   {
+   "name": "Barrette Mémoire PNY Performance 16 Go / DDR4 / 3200 MHz",
+   "price": 429.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/barrette-memoire/102178-barrette-memoire-pny-performance-16-go-ddr4-3200-mhz.html",
+   "category": "ram",
+   "inStock": null,
+   "modelKey": "barrette-m-moire-pny-performance-16-go-ddr4-3200-mhz",
+   "speedMHz": 3200,
+   "ramType": "DDR4",
+   "capacityGB": 16,
+   "sticks": 1,
+   "dualChannel": false,
+   "perf": 55,
+   "firstSeen": "2026-12-18",
+   "id": "p60"
+  },
+  {
    "name": "Barrette Mémoire Adata 16Go DDR4 3200Mhz",
    "price": 429.0,
    "store": "Spacenet",
@@ -1025,7 +1042,7 @@
    "dualChannel": false,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p60"
+   "id": "p61"
   },
   {
    "name": "Barrette Mémoire SK Hynix HMA82GU6DJR8N-XN 16Go DDR4 3200MHz U-DIMM",
@@ -1035,23 +1052,6 @@
    "category": "ram",
    "inStock": null,
    "modelKey": "barrette-m-moire-sk-hynix-hma82gu6djr8n-xn-16go-ddr4-3200mhz-u-dimm",
-   "speedMHz": 3200,
-   "ramType": "DDR4",
-   "capacityGB": 16,
-   "sticks": 1,
-   "dualChannel": false,
-   "perf": 55,
-   "firstSeen": "2026-12-18",
-   "id": "p61"
-  },
-  {
-   "name": "Barrette Mémoire GoodRam IRDM X 16Go DDR4 3200MHz DIMM",
-   "price": 509.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/barrette-memoire/105084-barrette-memoire-goodram-irdm-16go-ddr4-3200mhz-dimm.html",
-   "category": "ram",
-   "inStock": null,
-   "modelKey": "barrette-m-moire-goodram-irdm-x-16go-ddr4-3200mhz-dimm",
    "speedMHz": 3200,
    "ramType": "DDR4",
    "capacityGB": 16,
