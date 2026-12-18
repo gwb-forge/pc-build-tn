@@ -1,6 +1,6 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
-  const VERSION = "v3.1";
+  const VERSION = "v3.2";
   const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"];
   // Delivery estimates (DT). Free-above thresholds verified on store pages
   // 2026-12-17: Tunisianet and Spacenet publish free delivery from 300 DT;
@@ -127,6 +127,8 @@
       if (![8, 16].includes(p.capacityGB)) continue;
       derived.push({ ...p,
         id: `2x:${p.id}`, name: `2× ${p.name}`, price: p.price * 2,
+        ...(p.oldPrice ? { oldPrice: p.oldPrice * 2 } : {}),
+        ...(p.prevPrice ? { prevPrice: p.prevPrice * 2 } : {}),
         unitPrice: p.price, quantity: 2, buyTwo: true,
         sticks: 2, dualChannel: true, capacityGB: p.capacityGB * 2,
         perf: (p.perf || 30) + 8, modelKey: `${p.modelKey || p.id}-2x` });
@@ -335,6 +337,33 @@
     return { options, unavailable };
   }
 
+  // Limited-deal info for one part, honest about what is known:
+  // promo with published dates > promo without end date > tracked
+  // price drop since a scrape date > nothing (listed-since lives in
+  // the confidence breakdown, not as a badge on every card).
+  function dealInfo(p) {
+    if (!p) return null;
+    const pct = p.oldPrice && p.oldPrice > p.price
+      ? Math.round((1 - p.price / p.oldPrice) * 100) : null;
+    if (p.promo || pct) {
+      let when;
+      if (p.promoStart && p.promoEnd) when = `from ${p.promoStart} to ${p.promoEnd}`;
+      else if (p.promoEnd) when = `until ${p.promoEnd}`;
+      else if (p.promoStart) when = `since ${p.promoStart} · no end date published by the store`;
+      else when = "no end date published by the store";
+      return { kind: "promo", pct, oldPrice: p.oldPrice || null,
+        start: p.promoStart || null, end: p.promoEnd || null,
+        label: `🏷️ Promo${pct ? ` -${pct}%` : ""}${p.oldPrice ? ` (was ${Math.round(p.oldPrice)} DT)` : ""} · ${when}` };
+    }
+    if (p.prevPrice && p.price < p.prevPrice && p.priceChangedAt) {
+      const dropPct = Math.round((1 - p.price / p.prevPrice) * 100);
+      return { kind: "drop", pct: dropPct, oldPrice: p.prevPrice,
+        start: p.priceChangedAt, end: null,
+        label: `📉 Price drop -${dropPct}% since ${p.priceChangedAt} (was ${Math.round(p.prevPrice)} DT in our previous check)` };
+    }
+    return null;
+  }
+
   // Purchase-confidence breakdown: what is actually verified vs estimated
   // for one build. Honest labels only, no fake precision.
   function confidence(build, fetchedAt) {
@@ -359,6 +388,18 @@
           + (out ? `, ${out} listed out of stock` : "; out-of-stock listings were excluded from the search") },
       { label: "Delivery", status: deliveryRows.every((d) => d.verified) ? "published rules" : "partly estimated",
         detail: deliveryRows.map((d) => `${d.store}: ${d.detail}`).join("; ") },
+      (() => {
+        const deals = parts.map((p) => ({ p, d: dealInfo(p) })).filter((x) => x.d);
+        const expiring = deals.filter((x) => x.d.end);
+        const listed = parts.map((p) => p.firstSeen).filter(Boolean).sort();
+        return { label: "Deals & listing dates",
+          status: expiring.length ? "limited deal in build"
+            : deals.length ? "promo/drop, no published end" : "no limited deals",
+          detail: (deals.length
+              ? deals.map((x) => `${shortName(x.p.name)}: ${x.d.label.replace(/^\S+ /, "")}`).join("; ")
+              : "no promo or tracked price drop among these parts")
+            + (listed.length ? ` · parts first seen in our checks ${listed[0]}${listed[listed.length - 1] !== listed[0] ? ` – ${listed[listed.length - 1]}` : ""}` : "") };
+      })(),
       { label: "Final checkout total", status: "not confirmed",
         detail: `${Math.round(totals.grand)} DT estimated (parts ${Math.round(totals.parts)} + delivery ${Math.round(totals.delivery)}) — confirm price, stock and delivery with the store before paying` },
     ];
@@ -366,7 +407,7 @@
              deliveryRows, totals };
   }
 
-  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, partScore };
+  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, dealInfo, partScore };
   if (typeof module !== "undefined") module.exports = api;
   root.PCBuildTN = api;
 })(typeof window !== "undefined" ? window : globalThis);

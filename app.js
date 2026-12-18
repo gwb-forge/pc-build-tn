@@ -1,6 +1,6 @@
 const { VERSION, CATEGORIES, USE_CASES, esc, shortName, checkCompatibility, totalPrice,
         bestBuild, cheapestBuild, alternativesFor, purchasingOptions,
-        optionTotals, expandRamOptions, confidence } = window.PCBuildTN;
+        optionTotals, expandRamOptions, confidence, dealInfo } = window.PCBuildTN;
 const DATA = window.PC_BUILD_TN_DATA;
 const products = DATA.products;
 const pickerProducts = expandRamOptions(products); // adds 2× identical-stick RAM options
@@ -18,6 +18,8 @@ const stockBadge = (p) => p.inStock === true
   : p.inStock === false
     ? '<span class="badge out">out of stock (excluded)</span>'
     : '<span class="badge unknown">stock unknown — confirm</span>';
+const dealBadge = (p) => { const d = dealInfo(p);
+  return d ? `<div class="alt deal">${esc(d.label)}</div>` : ""; };
 const CAT_LABEL = { cpu: "CPU", motherboard: "Motherboard", ram: "RAM", gpu: "GPU",
                     ssd: "SSD", psu: "PSU", case: "Case", cooler: "Cooler" };
 
@@ -47,7 +49,7 @@ function buildTable(build) {
     cards += `<div class="part">
       <div class="part-cat">${CAT_LABEL[cat]}</div>
       <div class="part-main"><a href="${esc(p.url)}" target="_blank" rel="noopener"
-        title="${esc(p.name)}">${esc(shortName(p.name))}</a>${ramNote}${note}
+        title="${esc(p.name)}">${esc(shortName(p.name))}</a>${dealBadge(p)}${ramNote}${note}
         <div class="part-store">${esc(p.store)} ${stockBadge(p)}</div></div>
       <div class="price">${fmt(p.price)}</div></div>`;
   }
@@ -70,7 +72,8 @@ function confidenceHtml(build) {
 }
 function confidenceSummary(build) {
   const c = confidence(build, DATA.fetchedAt);
-  return `stock ${c.confirmed}/${c.parts} confirmed · delivery ${c.deliveryRows.every((d) => d.verified) ? "published rules" : "partly estimated"} · final total not confirmed`;
+  const dealsRow = c.rows.find((r) => r.label === "Deals & listing dates");
+  return `stock ${c.confirmed}/${c.parts} confirmed · delivery ${c.deliveryRows.every((d) => d.verified) ? "published rules" : "partly estimated"}${dealsRow && dealsRow.status !== "no limited deals" ? ` · 🏷️ ${dealsRow.status}` : ""} · final total not confirmed`;
 }
 
 function purchasingHtml(budget, useCase, result) {
@@ -151,7 +154,7 @@ const selects = {};
 for (const cat of CATEGORIES) {
   const div = document.createElement("div"); div.className = "picker";
   const opts = pickerProducts.filter((p) => p.category === cat).sort((a, b) => a.price - b.price)
-    .map((p) => `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`).join("");
+    .map((p) => { const d = dealInfo(p); return `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${d ? ` · ${esc(d.label)}` : ""}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`; }).join("");
   div.innerHTML = `<label>${CAT_LABEL[cat]}</label><select id="pick-${cat}"><option value="">— none —</option>${opts}</select>`;
   pickers.appendChild(div);
   selects[cat] = div.querySelector("select");

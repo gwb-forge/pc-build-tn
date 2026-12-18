@@ -9,6 +9,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}
 td,th{padding:8px;border-bottom:1px solid #263350;text-align:left;vertical-align:top}
 a{color:#60a5fa}.price{font-weight:700;white-space:nowrap}
 .badge{font-size:.75em;padding:2px 7px;border-radius:99px;background:#14532d;color:#86efac}
+.badge.promo{background:#713f12;color:#fde68a}.alt.deal{color:#fde68a;font-weight:600}
 .badge.out{background:#7f1d1d;color:#fca5a5}.badge.unknown{background:#3f3f46;color:#d4d4d8}
 .total{font-size:1.25em;font-weight:800;margin-top:12px}
 .issue{padding:8px 12px;border-radius:8px;margin:6px 0}

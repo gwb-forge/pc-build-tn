@@ -44,6 +44,16 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
   labelled *not confirmed* until the store confirms it. The footer shows
   the site version, price fetch date, and per-store update dates, so a
   stale cache is distinguishable from a stale deploy.
+- **🏷️ Limited deals with dates** — when a store marks a promo, the part
+  card says so: "Promo -12% (was 1 799 DT) · from 2026-12-01 to
+  2026-12-31" when the store publishes the dates (PrestaShop product
+  pages embed them; Spacenet/Tunisianet/SBS/Wiki publish barred old
+  prices, Mega PC only an `enPromo` flag). Most promos publish **no end
+  date** — then the badge says exactly that instead of inventing one.
+  Independently, the daily scrape tracks each listing's first-seen date
+  and price changes, so a tracked drop reads "Price drop -9% since
+  <date> (was X DT in our previous check)". The confidence breakdown
+  lists deals in the build and when its parts were first seen.
 - **Use-case balance** — the same budget builds different PCs:
   - 🎮 **Gaming**: GPU first, then CPU, 16 GB RAM, fast NVMe
   - 🎬 **Video editing**: CPU cores + 32 GB RAM + large fast storage, GPU second
@@ -102,11 +112,12 @@ Run the tests (smoke builds plus assertions: budgets respected, minimum
 budgets, incompatible combos flagged, XSS escaping, same-model matching,
 RTX 3050 6 GB/8 GB split, Tunisian price parsing, dual-channel preference,
 2× identical-stick pricing, purchase-confidence breakdown,
-Tray total includes cooler, delivery math, single-store options;
-exits non-zero on failure):
+Tray total includes cooler, delivery math, single-store options,
+limited-deal badges; exits non-zero on failure):
 
 ```bash
 node scripts/test.js
+python3 scripts/test_scrape.py   # deal-date parsing + history stamping
 ```
 
 ## Tech
@@ -132,6 +143,10 @@ install + offline prices, then price-drop and stock alerts.
   SBS/Mega PC fees are unverified.
 - Prices are a daily snapshot; Tunisian component prices (RAM/SSD especially)
   move fast.
+- Deal dates are only as published: no store puts a promo end date on its
+  search pages, and many PrestaShop promos are open-ended (`to` unset), so
+  "no end date published" is common and honest. Tracked price drops only
+  go back to when our daily checks first saw the listing.
 - The performance index is derived from lookup tables in the scraper
   (per model class for CPU/GPU, per capacity for RAM/SSD), not benchmarks.
 - Monitor, Windows licence, PSU quality, and GPU length clearance are not

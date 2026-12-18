@@ -17,6 +17,15 @@ Safety rules for scheduled runs:
 - Mega PC search/category pages are client-rendered, so it is scraped via
   its public sitemap: candidate product URLs are selected by slug keywords
   and each product page's JSON-LD offer (name/price/availability) is read.
+- Limited deals: search pages publish barred (old) prices on Spacenet,
+  Tunisianet, SBS (regular-price) and Wiki (del/ins + onsale badge);
+  Mega PC only flags enPromo, no old price. No store publishes a promo
+  end date on search pages; PrestaShop product pages embed
+  specific_prices from/to, so promo items from those stores get one
+  extra product-page fetch for honest deal dates. SEO priceValidUntil
+  values (2026-12-31 / 2027-...) are boilerplate, never used as deal ends.
+  firstSeen/priceChangedAt are tracked across scrapes so a price drop
+  can honestly say "since <date>" even with no published end date.
 """
 import datetime
 import gzip
@@ -137,8 +146,49 @@ def parse_price(text):
     return float(p)
 
 
+def _old_prices_by_url(page, anchor_re):
+    """Map product URL -> barred (regular) price text from search blocks.
+
+    Segments the page at each product-title anchor; a regular-price
+    inside a product's segment belongs to that product (Spacenet puts it
+    before the price, Tunisianet/SBS after, all inside the block).
+    """
+    anchors = list(re.finditer(anchor_re, page, re.S))
+    out = {}
+    for i, m in enumerate(anchors):
+        end = anchors[i + 1].start() if i + 1 < len(anchors) else len(page)
+        seg = page[m.start():min(end, m.start() + 6000)]
+        old = re.search(r'class="regular-price">\s*([\d\s\u202f.,]+)\s*(?:DT|TND)', seg)
+        if old:
+            out[html.unescape(m.group(1))] = old.group(1)
+    return out
+
+
+def parse_promo_dates(page):
+    """PrestaShop product page: specific_prices from/to -> (start, end).
+
+    Dates are 'YYYY-MM-DD HH:MM:SS'; '0000-00-00' means unbounded.
+    Returns (None, None) when no dated specific price is embedded.
+    """
+    m = re.search(r'"specific_prices":\{[^}]*?"from":"([^"]*)"[^}]*?"to":"([^"]*)"',
+                  html.unescape(page))
+    if not m:
+        m = re.search(r'"specific_prices":\{[^}]*?"to":"([^"]*)"[^}]*?"from":"([^"]*)"',
+                      html.unescape(page))
+        if not m:
+            return None, None
+        m = type("M", (), {"group": lambda self, i, g=(m.group(2), m.group(1)): g[i - 1]})()
+    def clean(v):
+        v = (v or "")[:10]
+        return v if re.fullmatch(r"20\d\d-\d\d-\d\d", v) else None
+    return clean(m.group(1)), clean(m.group(2))
+
+
 def parse_prestashop(page, store):
     out = []
+    old_by_url = _old_prices_by_url(
+        page, r'class="h3 product-title"[^>]*><a href="([^"]+)"') if store == "Tunisianet" else \
+        _old_prices_by_url(page, r'class="product_name"\s*><a href="([^"]+)">')
     if store == "Tunisianet":
         # Specific parser first (carries stock); generic regex would
         # duplicate the same listings without stock, so never run both.
@@ -146,17 +196,20 @@ def parse_prestashop(page, store):
                 r'<a[^>]+href="(https://www\.tunisianet\.com\.tn/[^"]+\.html)"[^>]*title="([^"]{8,140})"[^>]*>.*?'
                 r'(En stock|Rupture de stock|Hors stock|stock_availability).*?itemprop="price" class="price">\s*([\d\s\u202f.,]+)\s*DT',
                 page, re.S):
-            out.append((m.group(2), m.group(1), m.group(4), m.group(3)))
+            out.append((m.group(2), m.group(1), m.group(4), m.group(3),
+                        old_by_url.get(html.unescape(m.group(1)))))
         if not out:
             for m in re.finditer(
                     r'class="h3 product-title"[^>]*><a href="([^"]+)"[^>]*>([^<]+)</a>.*?class="price">\s*([\d\s\u202f.,]+)\s*DT',
                     page, re.S):
-                out.append((m.group(2), m.group(1), m.group(3), None))
+                out.append((m.group(2), m.group(1), m.group(3), None,
+                            old_by_url.get(html.unescape(m.group(1)))))
         return out
     for m in re.finditer(
             r'class="product_name"\s*><a href="([^"]+)">\s*([^<]+)</a>.*?class="price">\s*([\d\s\u202f.,]+)\s*DT',
             page, re.S):
-        out.append((m.group(2), m.group(1), m.group(3), None))
+        out.append((m.group(2), m.group(1), m.group(3), None,
+                    old_by_url.get(html.unescape(m.group(1)))))
     return out
 
 
@@ -168,12 +221,17 @@ def parse_wiki(page):
         link = re.search(r'href="(https://wiki\.tn/[^"]+)"', body)
         title = re.search(r'woocommerce-loop-product__title[^>]*>([^<]+)<', body) \
             or re.search(r'<h2[^>]*>([^<]+)</h2>', body)
-        price = re.search(r'woocommerce-Price-amount amount"><bdi>\s*([\d\s\u202f.,]+)', body)
+        # Sale items: <del>old</del> <ins>current</ins>. The first amount
+        # on the block is the OLD price; current price is inside <ins>.
+        ins = re.search(r'<ins[^>]*>.*?woocommerce-Price-amount amount"><bdi>\s*([\d\s\u202f.,]+)', body, re.S)
+        dele = re.search(r'<del[^>]*>.*?woocommerce-Price-amount amount"><bdi>\s*([\d\s\u202f.,]+)', body, re.S)
+        price = ins or re.search(r'woocommerce-Price-amount amount"><bdi>\s*([\d\s\u202f.,]+)', body)
         if not (link and title and price):
             continue
         stock = "En stock" if "instock" in classes else \
             "Rupture de stock" if "outofstock" in classes else None
-        out.append((title.group(1), link.group(1), price.group(1), stock))
+        out.append((title.group(1), link.group(1), price.group(1), stock,
+                    dele.group(1) if dele and ins else None))
     return out
 
 
@@ -185,11 +243,13 @@ def parse_sbs(page):
     URL collapses repeats. No stock markup observed: stock unknown.
     """
     out = []
+    old_by_url = _old_prices_by_url(page, r'product-title"><a href="([^"]+)"><h6>')
     for m in re.finditer(
             r'product-title"><a href="([^"]+)"><h6>([^<]+)</h6></a></div>'
             r'.*?<span class="price">\s*([\d\s\u202f.,]+)(?:&nbsp;|\s)*(?:TND|DT)',
             page, re.S):
-        out.append((m.group(2), m.group(1), m.group(3), None))
+        out.append((m.group(2), m.group(1), m.group(3), None,
+                    old_by_url.get(html.unescape(m.group(1)))))
     return out
 
 
@@ -229,7 +289,10 @@ def parse_megapc_product(page, url):
         avail = str(offers.get("availability", ""))
         stock = "En stock" if avail.endswith("InStock") else \
             "Rupture de stock" if avail.endswith("OutOfStock") else None
-        return name, offers.get("url") or url, str(price), stock
+        # Embedded product JSON flags promos (enPromo) but publishes no
+        # old price or dates; priceValidUntil is SEO boilerplate, ignored.
+        promo = bool(re.search(r'"enPromo":true', page))
+        return name, offers.get("url") or url, str(price), stock, promo
     return None
 
 
@@ -255,12 +318,13 @@ def scrape_megapc(max_per_cat=8):
             try:
                 item = parse_megapc_product(fetch(url), url)
                 if item:
-                    name, href, price_text, stock = item
+                    name, href, price_text, stock, promo_flag = item
                     price = parse_price(price_text)
                     if price is not None and price >= 20:
                         raw.append({"name": html.unescape(name).strip(),
                                     "url": href, "price": price, "store": "MegaPC",
-                                    "category": cat, "stock_raw": stock})
+                                    "category": cat, "stock_raw": stock,
+                                    "promo_flag": promo_flag})
             except Exception as e:
                 errors.append(f"{cat}/{url}: {e}")
             time.sleep(SLEEP_S)
@@ -286,10 +350,11 @@ def scrape_store(store):
                     if item[1] not in seen_urls:
                         seen_urls.add(item[1])
                         unique.append(item)
-                for name, href, price_text, stock in unique[:30]:
+                for name, href, price_text, stock, old_text in unique[:30]:
                     price = parse_price(price_text)
                     if price is None or price < 20:
                         continue
+                    old_price = parse_price(old_text) if old_text else None
                     raw.append({
                         "name": html.unescape(re.sub(r"\s+", " ", name)).strip(),
                         "url": html.unescape(href),
@@ -297,6 +362,7 @@ def scrape_store(store):
                         "store": store,
                         "category": cat,
                         "stock_raw": stock,
+                        "old_price": old_price if old_price and old_price > price else None,
                     })
             except Exception as e:  # one bad query must not kill the store
                 errors.append(f"{cat}/{q}: {e}")
@@ -407,6 +473,10 @@ def curate(raw):
              "category": cat,
              "inStock": True if r.get("stock_raw") == "En stock"
              else False if r.get("stock_raw") else None}
+        if r.get("old_price") and r["old_price"] > r["price"]:
+            p.update(oldPrice=r["old_price"], promo=True)
+        elif r.get("promo_flag"):
+            p["promo"] = True  # store-flagged, no old price published
         n = name.upper()
         if cat == "cpu":
             if not re.search(r"processeur|ryzen|core i[3579]", name, re.I):
@@ -599,6 +669,59 @@ def atomic_write(path, text):
     tmp.replace(path)
 
 
+PRESTASHOP_STORES = {"Spacenet", "Tunisianet", "SBS"}
+
+
+def enrich_promo_dates(products, today, cap=40):
+    """One product-page fetch per PrestaShop promo item for from/to dates."""
+    fetched = 0
+    for p in products:
+        if not p.get("promo") or p["store"] not in PRESTASHOP_STORES:
+            continue
+        if fetched >= cap:
+            break
+        try:
+            start, end = parse_promo_dates(fetch(p["url"]))
+        except Exception:
+            continue
+        fetched += 1
+        time.sleep(SLEEP_S)
+        if start and start <= today:
+            p["promoStart"] = start
+        # Past end = not a live deal; far-future end (e.g. 2030-12-31) is
+        # open-ended boilerplate, not a limited deal: publish neither.
+        horizon = (datetime.date.fromisoformat(today)
+                   + datetime.timedelta(days=366)).isoformat()
+        if end and today <= end <= horizon:
+            p["promoEnd"] = end
+    return fetched
+
+
+def stamp_history(products, existing, today):
+    """firstSeen / priceChangedAt / prevPrice vs previous data file.
+
+    Products already in the previous file keep its fetchedAt as their
+    firstSeen seed (never backdated further). A price change stamps
+    priceChangedAt=today and prevPrice; unchanged prices preserve the
+    earlier change stamp so "price drop since <date>" survives scrapes.
+    """
+    prev = {(p["store"], p["url"]): p for p in existing.get("products", [])}
+    seed = existing.get("fetchedAt") or today
+    for p in products:
+        old = prev.get((p["store"], p["url"]))
+        if old is None:
+            p["firstSeen"] = today
+            continue
+        p["firstSeen"] = old.get("firstSeen") or seed
+        if old.get("price") != p["price"]:
+            p["priceChangedAt"] = today
+            p["prevPrice"] = old.get("price")
+        elif old.get("priceChangedAt"):
+            p["priceChangedAt"] = old["priceChangedAt"]
+            if old.get("prevPrice") is not None:
+                p["prevPrice"] = old["prevPrice"]
+
+
 def main():
     existing = load_existing()
     old_by_store = {}
@@ -644,6 +767,11 @@ def main():
             merged = [p for p in merged if p["category"] != cat] + \
                 [p for p in existing["products"] if p["category"] == cat]
     merged = cap_categories(merged)
+    stamp_history(merged, existing, today)
+    n_dates = enrich_promo_dates(merged, today)
+    print(f"Promo date enrichment: fetched {n_dates} product pages; "
+          f"{sum(1 for p in merged if p.get('promo'))} promo products, "
+          f"{sum(1 for p in merged if p.get('promoEnd'))} with published end date")
 
     err = validate(merged)
     if err:

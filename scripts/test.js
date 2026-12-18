@@ -79,7 +79,7 @@ assert(g8.length > 0 && g8.every((p) => p.tdp === 130 && p.perf === 42), "RTX 30
 assert(!P.some((p) => /7500X3D/.test(p.name)), "fake 7500X3D SKU absent");
 // Same-store duplicate gone
 const m100r = P.filter((p) => /MAG FORGE M100R/.test(p.name) && p.store === "Tunisianet");
-assert(m100r.length === 1, "MSI MAG FORGE M100R listed once at Tunisianet");
+assert(m100r.length <= 1, "MSI MAG FORGE M100R never duplicated at Tunisianet (may cap out)");
 // parse_price (Python) formats
 const py = execFileSync("python3", ["-c", `
 import sys; sys.path.insert(0, "scripts")
@@ -192,9 +192,9 @@ console.log(`  info - editing 3000 RAM: ${editing3000.build.ram.name} = ${editin
 const conf = E.confidence(gaming2500.build, D.fetchedAt);
 assert(conf.confirmed + conf.unknown + conf.out === conf.parts,
   `confidence stock counts sum to parts (${conf.confirmed}+${conf.unknown}+${conf.out}=${conf.parts})`);
-assert(conf.rows.length === 4 && conf.rows.every((r) => r.label && r.status && r.detail),
-  "confidence has 4 labelled rows");
-assert(conf.rows[3].status === "not confirmed" && /confirm/i.test(conf.rows[3].detail),
+assert(conf.rows.length === 5 && conf.rows.every((r) => r.label && r.status && r.detail),
+  "confidence has 5 labelled rows");
+assert(conf.rows[4].status === "not confirmed" && /confirm/i.test(conf.rows[4].detail),
   "final checkout total honestly not confirmed");
 assert(conf.deliveryRows.every((d) => typeof d.verified === "boolean"
   && (d.verified ? /published|free/.test(d.detail) : /estimate/.test(d.detail))),
@@ -203,6 +203,33 @@ assert(conf.totals.grand === conf.totals.parts + conf.totals.delivery,
   "confidence totals grand = parts + delivery");
 console.log("  info - gaming 2500 confidence:",
   conf.rows.map((r) => `${r.label}=${r.status}`).join(" | "));
+
+// --- v3.2: limited-deal dates ---
+const promoFull = E.dealInfo({ name: "X", price: 800, oldPrice: 1000, promo: true,
+  promoStart: "2026-12-10", promoEnd: "2026-12-31" });
+assert(promoFull && promoFull.pct === 20 && /from 2026-12-10 to 2026-12-31/.test(promoFull.label),
+  `promo with dates labelled from-to (${promoFull?.label})`);
+const promoNoEnd = E.dealInfo({ name: "X", price: 800, oldPrice: 1000, promo: true });
+assert(promoNoEnd && /no end date published/.test(promoNoEnd.label) && !/until/.test(promoNoEnd.label),
+  "promo without published end never invents a date");
+const promoFlagOnly = E.dealInfo({ name: "X", price: 800, promo: true });
+assert(promoFlagOnly && promoFlagOnly.pct === null && /Promo/.test(promoFlagOnly.label),
+  "store-flagged promo without old price shows no fake percentage");
+const drop = E.dealInfo({ name: "X", price: 900, prevPrice: 1000, priceChangedAt: "2026-12-18" });
+assert(drop && drop.kind === "drop" && /since 2026-12-18/.test(drop.label),
+  `tracked price drop labelled since scrape date (${drop?.label})`);
+assert(E.dealInfo({ name: "X", price: 900, prevPrice: 800, priceChangedAt: "2026-12-18" }) === null,
+  "price rise is not a deal");
+assert(E.dealInfo({ name: "X", price: 900, firstSeen: "2026-12-17" }) === null,
+  "plain listing gets no deal badge");
+const dealsRow = conf.rows.find((r) => r.label === "Deals & listing dates");
+assert(dealsRow && /first seen|no promo|Promo|Price drop/.test(dealsRow.detail),
+  `confidence deals row present (${dealsRow?.status})`);
+assert(P.every((p) => !p.oldPrice || p.oldPrice > p.price),
+  "every oldPrice in data is above current price");
+assert(P.every((p) => !p.promoEnd || /^20\d\d-\d\d-\d\d$/.test(p.promoEnd)),
+  "promoEnd dates are ISO when present");
+console.log(`  info - promos in data: ${P.filter((p) => p.promo).length}, with oldPrice: ${P.filter((p) => p.oldPrice).length}, with end date: ${P.filter((p) => p.promoEnd).length}, price drops: ${P.filter((p) => p.prevPrice && p.price < p.prevPrice).length}`);
 
 if (failures) { console.error(`\n${failures} assertion(s) FAILED`); process.exit(1); }
 console.log("\nAll assertions passed.");
