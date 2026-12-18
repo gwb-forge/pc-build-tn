@@ -1,5 +1,6 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
+  const VERSION = "v3.1";
   const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"];
   // Delivery estimates (DT). Free-above thresholds verified on store pages
   // 2026-12-17: Tunisianet and Spacenet publish free delivery from 300 DT;
@@ -77,7 +78,9 @@
       issues.push({ level: "warn", message: `Cooler socket support unknown from the listing: confirm it fits ${cpu.socket || "your CPU"} before buying.` });
     }
     if (ram) {
-      if (ram.dualChannel || (ram.sticks || 1) >= 2) {
+      if (ram.buyTwo) {
+        issues.push({ level: "ok", message: `RAM is 2× identical sticks (buy 2 of the same listing): ${ram.capacityGB}GB total, dual-channel. Price shown covers both sticks.` });
+      } else if (ram.dualChannel || (ram.sticks || 1) >= 2) {
         issues.push({ level: "ok", message: `RAM is a ${ram.sticks || 2}-stick dual-channel kit (${ram.capacityGB}GB total).` });
       } else {
         issues.push({ level: "warn", message: `RAM is a single stick (${ram.capacityGB}GB, single-channel). A 2-stick kit of the same total is faster, especially for gaming and integrated graphics.` });
@@ -109,6 +112,28 @@
   const SEARCH_ORDER = ["cpu", "motherboard", "ram", "gpu", "cooler", "psu", "ssd", "case"];
   const totalPrice = (build) => CATEGORIES.reduce((s, c) => s + (build[c]?.price || 0), 0);
 
+  // Dual-channel without a kit listing: two identical single sticks of the
+  // same SKU from the same store are a real dual-channel setup. Derive a
+  // "buy 2" option per available 8/16GB single stick, priced at 2x the
+  // listing so totals/delivery/single-store math just work. Real kits stay
+  // preferred via a small score penalty on derived options (partScore).
+  function expandRamOptions(products) {
+    const derived = [];
+    const existing = new Set(products.map((p) => p.id));
+    for (const p of products) {
+      if (p.category !== "ram" || p.inStock === false || p.buyTwo) continue;
+      if (existing.has(`2x:${p.id}`)) continue; // idempotent
+      if ((p.sticks || 1) !== 1 || p.dualChannel) continue;
+      if (![8, 16].includes(p.capacityGB)) continue;
+      derived.push({ ...p,
+        id: `2x:${p.id}`, name: `2× ${p.name}`, price: p.price * 2,
+        unitPrice: p.price, quantity: 2, buyTwo: true,
+        sticks: 2, dualChannel: true, capacityGB: p.capacityGB * 2,
+        perf: (p.perf || 30) + 8, modelKey: `${p.modelKey || p.id}-2x` });
+    }
+    return [...products, ...derived];
+  }
+
   // Use-case balance: weights decide where the budget goes.
   const USE_CASES = {
     gaming: { label: "Gaming", gpuOptional: false,
@@ -138,8 +163,12 @@
       if ((useCase === "gaming" || useCase === "office") && gb >= 16) score += 35;
       if (gb < 16) score -= 40;
       const dual = part.dualChannel || (part.sticks || 1) >= 2;
-      if (dual && useCase !== "office") score += 45;
-      if (!dual && (useCase === "gaming" || useCase === "editing" || useCase === "coding")) score -= 35;
+      // Gaming: dual-channel helps, but never outweigh a GPU tier (4060+single
+      // beats 3050+dual for FPS). Editing/coding keep the full bonus.
+      if (dual && useCase !== "office") score += useCase === "gaming" ? 20 : 45;
+      if (part.buyTwo) score -= 5; // real kit preferred at equal perf/price
+      if (!dual && useCase === "gaming") score -= 15;
+      if (!dual && (useCase === "editing" || useCase === "coding")) score -= 35;
     }
     if (cat === "ssd" && (useCase === "editing") && (part.capacityGB || 0) >= 1000) score += 50;
     if (cat === "gpu" && useCase === "office") score -= 30;
@@ -155,6 +184,7 @@
 
   // Exhaustive search with pruning over in-stock parts; dataset is small (~15/cat).
   function bestBuild(products, budget, useCase) {
+    products = expandRamOptions(products);
     const byCat = {};
     for (const c of CATEGORIES) {
       const avail = products.filter((p) => p.category === c && p.inStock !== false)
@@ -176,7 +206,7 @@
         };
         if (c === "cpu") { firstOf((p) => p.socket); firstOf((p) => (p.igpu ? "igpu" : null)); }
         if (c === "motherboard") firstOf((p) => `${p.socket}/${p.ramType}`);
-        if (c === "ram") firstOf((p) => `${p.ramType}/${p.capacityGB}/${p.dualChannel ? "kit" : "single"}`);
+        if (c === "ram") firstOf((p) => `${p.ramType}/${p.capacityGB}/${p.buyTwo ? "2x" : p.dualChannel ? "kit" : "single"}`);
         cand = pick(cand);
       }
       if (c === "gpu" && USE_CASES[useCase]?.gpuOptional) cand = [null, ...cand.slice(0, 6)];
@@ -230,6 +260,7 @@
   // Cheapest compatible build for a use case, ignoring budget (for the
   // "no build fits, cheapest possible is X" message). Branch-and-bound.
   function cheapestBuild(products, useCase) {
+    products = expandRamOptions(products);
     const byCat = {};
     for (const c of CATEGORIES) {
       byCat[c] = products.filter((p) => p.category === c && p.inStock !== false)
@@ -304,7 +335,38 @@
     return { options, unavailable };
   }
 
-  const api = { CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions };
+  // Purchase-confidence breakdown: what is actually verified vs estimated
+  // for one build. Honest labels only, no fake precision.
+  function confidence(build, fetchedAt) {
+    const parts = CATEGORIES.map((c) => build[c]).filter(Boolean);
+    const confirmed = parts.filter((p) => p.inStock === true).length;
+    const unknown = parts.filter((p) => p.inStock !== true && p.inStock !== false).length;
+    const out = parts.filter((p) => p.inStock === false).length;
+    const totals = optionTotals(build);
+    const deliveryRows = totals.stores.map((store) => {
+      const rule = DELIVERY[store] || { fee: 8, freeAbove: null, verified: false };
+      const fee = deliveryFor(store, totals.byStore[store]);
+      return { store, fee, verified: !!rule.verified,
+        detail: fee === 0 && rule.freeAbove
+          ? `free (published rule: free from ${rule.freeAbove} DT, order is ${Math.round(totals.byStore[store])} DT)`
+          : rule.verified ? `${fee} DT (published fee)` : `${fee} DT (estimate, fee not published)` };
+    });
+    const rows = [
+      { label: "Component prices", status: "listed",
+        detail: `${parts.length} store listings fetched ${fetchedAt || "on an unknown date"} — prices can move; confirm on the store page` },
+      { label: "Stock availability", status: unknown || out ? "partially confirmed" : "confirmed",
+        detail: `${confirmed} of ${parts.length} confirmed in stock, ${unknown} unknown`
+          + (out ? `, ${out} listed out of stock` : "; out-of-stock listings were excluded from the search") },
+      { label: "Delivery", status: deliveryRows.every((d) => d.verified) ? "published rules" : "partly estimated",
+        detail: deliveryRows.map((d) => `${d.store}: ${d.detail}`).join("; ") },
+      { label: "Final checkout total", status: "not confirmed",
+        detail: `${Math.round(totals.grand)} DT estimated (parts ${Math.round(totals.parts)} + delivery ${Math.round(totals.delivery)}) — confirm price, stock and delivery with the store before paying` },
+    ];
+    return { rows, parts: parts.length, confirmed, unknown, out,
+             deliveryRows, totals };
+  }
+
+  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, partScore };
   if (typeof module !== "undefined") module.exports = api;
   root.PCBuildTN = api;
 })(typeof window !== "undefined" ? window : globalThis);

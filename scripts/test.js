@@ -147,5 +147,62 @@ console.log("  info - stores in data:", storesInData.join(", "));
 assert(storesInData.includes("SBS") || storesInData.includes("MegaPC"),
   "at least one Phase B store present in data");
 
+// --- v3.1: 2x identical sticks, confidence breakdown, version ---
+assert(typeof E.VERSION === "string" && /^v\d/.test(E.VERSION), `version constant ${E.VERSION}`);
+const expanded = E.expandRamOptions(P);
+const twoX = expanded.filter((p) => p.buyTwo);
+assert(twoX.length > 0, `2x identical-stick options derived (${twoX.length})`);
+assert(twoX.every((p) => p.price === p.unitPrice * 2 && p.sticks === 2 && p.dualChannel
+  && p.quantity === 2 && p.inStock !== false),
+  "every 2x option priced at 2x unit, dual-channel, never from out-of-stock");
+assert(twoX.every((p) => {
+  const src = P.find((s) => `2x:${s.id}` === p.id);
+  return src && src.store === p.store && src.capacityGB * 2 === p.capacityGB;
+}), "2x options keep same store/SKU, double capacity");
+assert(E.expandRamOptions(expanded).filter((p) => p.buyTwo).length === twoX.length,
+  "expanding twice does not derive 2x-of-2x options");
+// Real kit preferred over derived 2x at equal perf
+const kitPart = { category: "ram", capacityGB: 32, sticks: 2, dualChannel: true, perf: 93, price: 798 };
+const twoXPart = { ...kitPart, buyTwo: true };
+assert(E.partScore("ram", kitPart, "editing") > E.partScore("ram", twoXPart, "editing"),
+  "real kit scores above derived 2x at equal perf");
+assert(E.partScore("ram", twoXPart, "editing")
+  > E.partScore("ram", { category: "ram", capacityGB: 32, sticks: 1, dualChannel: false, perf: 85, price: 899 }, "editing"),
+  "derived 2x scores above single 32GB stick for editing");
+// Editing 3000: dual-channel 32GB now (kit or 2x), total uses full RAM price
+const editing3000 = E.bestBuild(P, 3000, "editing");
+assert(editing3000 && editing3000.build.ram.capacityGB >= 32
+  && (editing3000.build.ram.dualChannel || editing3000.build.ram.sticks >= 2),
+  `editing 3000 RAM is 32GB dual-channel (${editing3000?.build.ram.name} ${editing3000?.build.ram.price}DT)`);
+assert(editing3000 && E.totalPrice(editing3000.build) === editing3000.total,
+  "editing total includes full (2x) RAM price");
+assert(!E.checkCompatibility(editing3000.build)
+  .some((i) => i.level === "warn" && /single-channel/i.test(i.message)),
+  "no single-channel warning when RAM is dual-channel");
+if (editing3000.build.ram.buyTwo) {
+  assert(E.checkCompatibility(editing3000.build)
+    .some((i) => i.level === "ok" && /buy 2/.test(i.message)),
+    "2x RAM compatibility message says buy 2");
+  const opt = E.optionTotals(editing3000.build);
+  assert(opt.byStore[editing3000.build.ram.store] >= editing3000.build.ram.price,
+    "delivery subtotal counts both sticks");
+}
+console.log(`  info - editing 3000 RAM: ${editing3000.build.ram.name} = ${editing3000.build.ram.price}DT @ ${editing3000.build.ram.store}, total ${editing3000.total}DT`);
+// Confidence breakdown
+const conf = E.confidence(gaming2500.build, D.fetchedAt);
+assert(conf.confirmed + conf.unknown + conf.out === conf.parts,
+  `confidence stock counts sum to parts (${conf.confirmed}+${conf.unknown}+${conf.out}=${conf.parts})`);
+assert(conf.rows.length === 4 && conf.rows.every((r) => r.label && r.status && r.detail),
+  "confidence has 4 labelled rows");
+assert(conf.rows[3].status === "not confirmed" && /confirm/i.test(conf.rows[3].detail),
+  "final checkout total honestly not confirmed");
+assert(conf.deliveryRows.every((d) => typeof d.verified === "boolean"
+  && (d.verified ? /published|free/.test(d.detail) : /estimate/.test(d.detail))),
+  "delivery rows label published rule vs estimate");
+assert(conf.totals.grand === conf.totals.parts + conf.totals.delivery,
+  "confidence totals grand = parts + delivery");
+console.log("  info - gaming 2500 confidence:",
+  conf.rows.map((r) => `${r.label}=${r.status}`).join(" | "));
+
 if (failures) { console.error(`\n${failures} assertion(s) FAILED`); process.exit(1); }
 console.log("\nAll assertions passed.");

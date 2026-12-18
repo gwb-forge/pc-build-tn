@@ -37,3 +37,6 @@ a{color:#60a5fa}.price{font-weight:700;white-space:nowrap}
   input,select{max-width:100%}
   .tab{padding:9px 10px;margin-bottom:8px}
 }
+
+footer{margin-top:16px;color:#9fb0c9}
+#versionFooter{font-weight:600}

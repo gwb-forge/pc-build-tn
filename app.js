@@ -1,12 +1,15 @@
-const { CATEGORIES, USE_CASES, esc, shortName, checkCompatibility, totalPrice,
+const { VERSION, CATEGORIES, USE_CASES, esc, shortName, checkCompatibility, totalPrice,
         bestBuild, cheapestBuild, alternativesFor, purchasingOptions,
-        optionTotals, DELIVERY } = window.PCBuildTN;
+        optionTotals, expandRamOptions, confidence } = window.PCBuildTN;
 const DATA = window.PC_BUILD_TN_DATA;
 const products = DATA.products;
+const pickerProducts = expandRamOptions(products); // adds 2× identical-stick RAM options
 document.getElementById("fetchDate").textContent = DATA.fetchedAt || "unknown date";
 const storeDates = DATA.storesUpdated || {};
-document.getElementById("storeDates").textContent =
-  Object.entries(storeDates).map(([s, d]) => `${s}: ${d}`).join(" · ");
+const storeDatesText = Object.entries(storeDates).map(([s, d]) => `${s}: ${d}`).join(" · ");
+document.getElementById("storeDates").textContent = storeDatesText;
+document.getElementById("versionFooter").textContent =
+  `PC Build TN ${VERSION} · prices fetched ${DATA.fetchedAt || "unknown date"} · per-store updates: ${storeDatesText}`;
 
 const fmt = (n) => n.toLocaleString("fr-TN") + " DT";
 // Confidence label: stock is only confirmed where the store declares it.
@@ -32,7 +35,9 @@ function buildTable(build) {
       continue;
     }
     const ramNote = cat === "ram"
-      ? `<div class="alt">${p.dualChannel || (p.sticks || 1) >= 2
+      ? `<div class="alt">${p.buyTwo
+          ? `2× identical sticks (buy 2): ${p.capacityGB}GB total dual-channel — price shown is for both (${fmt(p.unitPrice)} each)`
+          : p.dualChannel || (p.sticks || 1) >= 2
           ? `Dual-channel kit: ${p.sticks || 2} sticks, ${p.capacityGB}GB total`
           : `Single stick, single-channel (${p.capacityGB}GB)`}</div>` : "";
     const alt = alternativesFor(products, p)[0];
@@ -54,6 +59,20 @@ function issuesHtml(build) {
     `<div class="issue ${i.level}">${i.level === "error" ? "❌" : i.level === "warn" ? "⚠️" : "✅"} ${esc(i.message)}</div>`).join("");
 }
 
+// Purchase-confidence breakdown (ChatGPT v3): verified vs estimated, honestly.
+function confidenceHtml(build) {
+  const c = confidence(build, DATA.fetchedAt);
+  const rows = c.rows.map((r) => `<div class="part">
+      <div class="part-cat">${esc(r.label)}</div>
+      <div class="part-main"><b>${esc(r.status)}</b>
+        <div class="part-store">${esc(r.detail)}</div></div></div>`).join("");
+  return `<h3>🔎 Purchase confidence — what is verified, what is not</h3><div class="parts">${rows}</div>`;
+}
+function confidenceSummary(build) {
+  const c = confidence(build, DATA.fetchedAt);
+  return `stock ${c.confirmed}/${c.parts} confirmed · delivery ${c.deliveryRows.every((d) => d.verified) ? "published rules" : "partly estimated"} · final total not confirmed`;
+}
+
 function purchasingHtml(budget, useCase, result) {
   const { options, unavailable } = purchasingOptions(products, budget, useCase, result);
   if (!options.length) return "";
@@ -62,7 +81,8 @@ function purchasingHtml(budget, useCase, result) {
       <div class="part-cat">${o.kind === "split" ? "Split" : "Single store"}</div>
       <div class="part-main"><b>${esc(o.label)}</b>
         <div class="part-store">${o.storeCount} store${o.storeCount > 1 ? "s" : ""} (${esc(o.stores.join(", "))}) ·
-        parts ${fmt(o.parts)} + est. delivery ${fmt(o.delivery)}${o.grand === best ? " · 🏆 cheapest overall" : ` · +${fmt(o.grand - best)} vs cheapest`}</div></div>
+        parts ${fmt(o.parts)} + est. delivery ${fmt(o.delivery)}${o.grand === best ? " · 🏆 cheapest overall" : ` · +${fmt(o.grand - best)} vs cheapest`}</div>
+        <div class="part-store">🔎 ${esc(confidenceSummary(o.build))}</div></div>
       <div class="price">${fmt(o.grand)}</div></div>`).join("");
   const un = unavailable.length
     ? `<p><small>Cannot complete this build within budget: ${unavailable.map((u) =>
@@ -114,7 +134,8 @@ function runBudget(pushUrl = true) {
     el.innerHTML = `<div class="issue ok">⚖️ <b>${esc(USE_CASES[useCase].label)} balance:</b> ${esc(USE_CASES[useCase].explain)}<br><small>Budget split: ${esc(split)}</small></div>`
       + buildTable(result.build)
       + `<div class="total">Parts total: ${fmt(result.total)} <small>(budget ${fmt(budget)}, left ${fmt(budget - result.total)} before delivery)</small></div>`
-      + purchasingHtml(budget, useCase, result) + issuesHtml(result.build) + shareHtml;
+      + purchasingHtml(budget, useCase, result) + confidenceHtml(result.build)
+      + issuesHtml(result.build) + shareHtml;
   }
   const copyBtn = document.getElementById("copyLink");
   if (copyBtn) copyBtn.onclick = async () => {
@@ -129,8 +150,8 @@ const pickers = document.getElementById("pickers");
 const selects = {};
 for (const cat of CATEGORIES) {
   const div = document.createElement("div"); div.className = "picker";
-  const opts = products.filter((p) => p.category === cat).sort((a, b) => a.price - b.price)
-    .map((p) => `<option value="${esc(p.id)}">${esc(shortName(p.name))} — ${fmt(p.price)} @ ${esc(p.store)}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`).join("");
+  const opts = pickerProducts.filter((p) => p.category === cat).sort((a, b) => a.price - b.price)
+    .map((p) => `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`).join("");
   div.innerHTML = `<label>${CAT_LABEL[cat]}</label><select id="pick-${cat}"><option value="">— none —</option>${opts}</select>`;
   pickers.appendChild(div);
   selects[cat] = div.querySelector("select");
@@ -138,11 +159,12 @@ for (const cat of CATEGORIES) {
 }
 function renderParts() {
   const build = {};
-  for (const cat of CATEGORIES) build[cat] = products.find((p) => p.id === selects[cat].value) || null;
+  for (const cat of CATEGORIES) build[cat] = pickerProducts.find((p) => p.id === selects[cat].value) || null;
   const chosen = Object.fromEntries(Object.entries(build).filter(([, v]) => v));
   document.getElementById("partsResult").innerHTML =
     (Object.keys(chosen).length
-      ? buildTable(chosen) + `<div class="total">Total: ${fmt(totalPrice(chosen))}</div>` + singleStoreNote(chosen)
+      ? buildTable(chosen) + `<div class="total">Total: ${fmt(totalPrice(chosen))}</div>`
+        + singleStoreNote(chosen) + confidenceHtml(chosen)
       : "")
     + issuesHtml(build);
 }

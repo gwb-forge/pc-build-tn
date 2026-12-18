@@ -31,9 +31,19 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
 - **RAM kits + coolers** — RAM is modelled as kits: 2-stick dual-channel
   kits are parsed (2x8, 2x16…), labelled, and preferred by the optimizer
   for gaming/editing/coding; single sticks are labelled single-channel
-  and warned about. CPU coolers are a real category: a Tray CPU build
-  must include the cheapest compatible cooler in its total, boxed CPUs
-  note the included stock cooler.
+  and warned about. When no kit is in stock, the optimizer can also
+  price dual-channel as **2× identical sticks** (same SKU, same store,
+  flagged "buy 2", total/delivery math uses both sticks) — real kits
+  stay preferred when available. CPU coolers are a real category: a Tray
+  CPU build must include the cheapest compatible cooler in its total,
+  boxed CPUs note the included stock cooler.
+- **🔎 Purchase-confidence breakdown** — every build result states what
+  is verified vs estimated: component prices (listings + fetch date),
+  stock (X of N confirmed / unknown / out-of-stock excluded), delivery
+  per store (published rule vs estimate), and the final checkout total
+  labelled *not confirmed* until the store confirms it. The footer shows
+  the site version, price fetch date, and per-store update dates, so a
+  stale cache is distinguishable from a stale deploy.
 - **Use-case balance** — the same budget builds different PCs:
   - 🎮 **Gaming**: GPU first, then CPU, 16 GB RAM, fast NVMe
   - 🎬 **Video editing**: CPU cores + 32 GB RAM + large fast storage, GPU second
@@ -91,6 +101,7 @@ python3 scripts/scrape.py
 Run the tests (smoke builds plus assertions: budgets respected, minimum
 budgets, incompatible combos flagged, XSS escaping, same-model matching,
 RTX 3050 6 GB/8 GB split, Tunisian price parsing, dual-channel preference,
+2× identical-stick pricing, purchase-confidence breakdown,
 Tray total includes cooler, delivery math, single-store options;
 exits non-zero on failure):
 
@@ -112,8 +123,9 @@ install + offline prices, then price-drop and stock alerts.
 - Same-model price comparison only covers CPU, GPU (incl. VRAM variant), and
   motherboard.
 - Dual-channel kits are only as available as the stores list them: at
-  scrape time most 2-stick kits were out of stock, so some builds honestly
-  fall back to a single stick with a warning.
+  scrape time most 2-stick kits were out of stock, so builds fall back
+  to 2× identical sticks (flagged "buy 2") or, if even that doesn't fit,
+  a single stick with a warning.
 - Cooler socket support is parsed from listing titles; many listings don't
   state it, so those coolers carry an "unknown — confirm fit" warning.
 - Delivery in purchasing options is an estimate (see above), not a quote;
