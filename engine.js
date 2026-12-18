@@ -1,6 +1,6 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
-  const VERSION = "v3.2";
+  const VERSION = "v3.3";
   const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"];
   // Delivery estimates (DT). Free-above thresholds verified on store pages
   // 2026-12-17: Tunisianet and Spacenet publish free delivery from 300 DT;
@@ -25,6 +25,67 @@
   // Escape store-provided strings before any innerHTML interpolation.
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Product-link allowlist (v3.3 security): store data is untrusted, and
+  // esc() cannot stop a javascript:/data: href or a phishing domain.
+  // Only https URLs on the exact host(s) of the named store are clickable.
+  const STORE_HOSTS = {
+    Tunisianet: ["tunisianet.com.tn", "www.tunisianet.com.tn"],
+    Spacenet: ["spacenet.tn"],
+    Wiki: ["wiki.tn"],
+    SBS: ["sbsinformatique.com", "www.sbsinformatique.com"],
+    MegaPC: ["megapc.tn"],
+  };
+  function safeUrl(url, store) {
+    if (typeof url !== "string" || /[\s\u0000-\u001f\u007f]/.test(url)) return null;
+    let u;
+    try { u = new URL(url); } catch { return null; }
+    if (u.protocol !== "https:" || u.username || u.password) return null;
+    if (u.port && u.port !== "443") return null;
+    const allowed = store ? STORE_HOSTS[store] : Object.values(STORE_HOSTS).flat();
+    if (!allowed || !allowed.includes(u.hostname.toLowerCase())) return null;
+    return u.href;
+  }
+
+  // Price-anomaly quarantine (v3.3): a poisoned/compromised listing must
+  // not win builds. Flagged when priced <50% of the same-model median,
+  // below an absurd category floor, or dropped >40% since our last check.
+  // A genuine promo (barred old price near the reference, discount <=50%
+  // off that old price) is not quarantined solely for being discounted.
+  const PRICE_FLOORS = { cpu: 150, motherboard: 80, ram: 60, gpu: 250,
+                         ssd: 80, psu: 60, case: 35, cooler: 20 };
+  const median = (xs) => { const s = [...xs].sort((a, b) => a - b);
+    return s.length ? s[Math.floor(s.length / 2)] : null; };
+  function flagSuspicious(products) {
+    const byModel = {};
+    for (const p of products) {
+      if (p.inStock === false || !(p.price > 0)) continue;
+      const k = `${p.category}|${p.modelKey}`;
+      (byModel[k] = byModel[k] || []).push(p.price);
+    }
+    for (const p of products) {
+      // Monotonic: a flag set against the full catalogue (or by the
+      // scraper) is never cleared by recomputing on a store subset.
+      if (p.suspicious || !(p.price > 0)) continue;
+      const promoExempt = (reference) => p.oldPrice > p.price
+        && p.price >= 0.5 * p.oldPrice
+        && (!reference || p.oldPrice >= 0.7 * reference);
+      const prices = byModel[`${p.category}|${p.modelKey}`] || [];
+      const med = prices.length >= 3 ? median(prices) : null;
+      if (med && p.price < 0.5 * med && !promoExempt(med)) {
+        p.suspicious = true;
+        p.suspiciousReason = `unusually cheap — verify before purchase (listed ${Math.round(p.price)} DT vs ~${Math.round(med)} DT median for this model)`;
+      } else if (p.price < (PRICE_FLOORS[p.category] ?? 20) && !promoExempt(PRICE_FLOORS[p.category])) {
+        p.suspicious = true;
+        p.suspiciousReason = `unusually cheap — verify before purchase (listed ${Math.round(p.price)} DT, below the plausible floor for a ${p.category})`;
+      } else if (p.prevPrice && p.price < 0.6 * p.prevPrice && !promoExempt(p.prevPrice)) {
+        p.suspicious = true;
+        p.suspiciousReason = `unusually cheap — verify before purchase (dropped from ${Math.round(p.prevPrice)} DT to ${Math.round(p.price)} DT since our last check)`;
+      }
+    }
+    return products;
+  }
+  const usable = (p) => p.inStock !== false && !p.suspicious;
 
   // Short display name: strip French store-title prefixes.
   function shortName(name) {
@@ -121,7 +182,7 @@
     const derived = [];
     const existing = new Set(products.map((p) => p.id));
     for (const p of products) {
-      if (p.category !== "ram" || p.inStock === false || p.buyTwo) continue;
+      if (p.category !== "ram" || p.inStock === false || p.suspicious || p.buyTwo) continue;
       if (existing.has(`2x:${p.id}`)) continue; // idempotent
       if ((p.sticks || 1) !== 1 || p.dualChannel) continue;
       if (![8, 16].includes(p.capacityGB)) continue;
@@ -152,9 +213,20 @@
       explain: "Office/general keeps total cost low: a modest CPU, 16GB RAM so multitasking stays smooth, and an NVMe SSD instead of a hard drive (the single biggest speed feel). No gaming GPU needed." },
   };
 
+  // Share-link params are attacker-craftable: clamp budget to a finite
+  // sane range and allowlist use by own key only (__proto__/constructor
+  // must not pass a plain-object lookup).
+  function parseShareParams(search) {
+    const q = new URLSearchParams(search || "");
+    const raw = Number(q.get("budget"));
+    const budget = Number.isFinite(raw) ? Math.min(50000, Math.max(0, raw)) : 0;
+    const use = q.get("use");
+    return { budget, use: Object.hasOwn(USE_CASES, use) ? use : null };
+  }
+
   function partScore(cat, part, useCase) {
     if (!part) return 0;
-    const uc = USE_CASES[useCase] || USE_CASES.gaming;
+    const uc = Object.hasOwn(USE_CASES, useCase) ? USE_CASES[useCase] : USE_CASES.gaming;
     let perf = part.perf || 30;
     if (cat === "ram" && (useCase === "gaming" || useCase === "office")) perf = Math.min(perf, 62); // 32GB barely helps gaming
     let score = perf * (uc.weights[cat] ?? 0.5);
@@ -178,7 +250,7 @@
     return score;
   }
   const buildScore = (build, useCase) => {
-    const uc = USE_CASES[useCase] || USE_CASES.gaming;
+    const uc = Object.hasOwn(USE_CASES, useCase) ? USE_CASES[useCase] : USE_CASES.gaming;
     let s = CATEGORIES.reduce((sum, c) => sum + (build[c] ? partScore(c, build[c], useCase) : 0), 0);
     if (uc.costPenalty) s -= totalPrice(build) * uc.costPenalty;
     return s;
@@ -186,10 +258,11 @@
 
   // Exhaustive search with pruning over in-stock parts; dataset is small (~15/cat).
   function bestBuild(products, budget, useCase) {
+    flagSuspicious(products);
     products = expandRamOptions(products);
     const byCat = {};
     for (const c of CATEGORIES) {
-      const avail = products.filter((p) => p.category === c && p.inStock !== false)
+      const avail = products.filter((p) => p.category === c && usable(p))
         .sort((a, b) => a.price - b.price);
       // Candidates: cheapest few + highest-performing few (deduped).
       const pick = (arr) => [...new Map(arr.map((p) => [p.id, p])).values()];
@@ -211,7 +284,7 @@
         if (c === "ram") firstOf((p) => `${p.ramType}/${p.capacityGB}/${p.buyTwo ? "2x" : p.dualChannel ? "kit" : "single"}`);
         cand = pick(cand);
       }
-      if (c === "gpu" && USE_CASES[useCase]?.gpuOptional) cand = [null, ...cand.slice(0, 6)];
+      if (c === "gpu" && Object.hasOwn(USE_CASES, useCase) && USE_CASES[useCase].gpuOptional) cand = [null, ...cand.slice(0, 6)];
       byCat[c] = cand;
     }
     if (CATEGORIES.some((c) => !byCat[c].length)) return null;
@@ -249,9 +322,10 @@
   // identifies the same product across stores (CPU/GPU/motherboard).
   function alternativesFor(products, part) {
     if (!part || !SAME_MODEL_CATS.has(part.category)) return [];
+    flagSuspicious(products);
     return products.filter((p) => p.category === part.category
       && p.modelKey === part.modelKey && p.id !== part.id
-      && p.inStock !== false)
+      && usable(p))
       .sort((a, b) => a.price - b.price);
   }
   function cheapestFor(products, part) {
@@ -262,12 +336,13 @@
   // Cheapest compatible build for a use case, ignoring budget (for the
   // "no build fits, cheapest possible is X" message). Branch-and-bound.
   function cheapestBuild(products, useCase) {
+    flagSuspicious(products);
     products = expandRamOptions(products);
     const byCat = {};
     for (const c of CATEGORIES) {
-      byCat[c] = products.filter((p) => p.category === c && p.inStock !== false)
+      byCat[c] = products.filter((p) => p.category === c && usable(p))
         .sort((a, b) => a.price - b.price);
-      if (c === "gpu" && USE_CASES[useCase]?.gpuOptional) byCat[c] = [null, ...byCat[c]];
+      if (c === "gpu" && Object.hasOwn(USE_CASES, useCase) && USE_CASES[useCase].gpuOptional) byCat[c] = [null, ...byCat[c]];
       if (c === "cooler") byCat[c] = [null, ...byCat[c].slice(0, 8)];
     }
     const minRest = SEARCH_ORDER.map((_, i) =>
@@ -312,6 +387,7 @@
   }
 
   function purchasingOptions(products, budget, useCase, splitResult) {
+    flagSuspicious(products);
     const options = [];
     if (splitResult) options.push({ kind: "split", label: "Cheapest split across stores",
                                     ...optionTotals(splitResult.build) });
@@ -320,7 +396,7 @@
     for (const store of storeNames) {
       const mine = products.filter((p) => p.store === store);
       const missing = CATEGORIES.filter((c) => c !== "gpu" && c !== "cooler"
-        && !mine.some((p) => p.category === c && p.inStock !== false));
+        && !mine.some((p) => p.category === c && usable(p)));
       const r = bestBuild(mine, budget, useCase);
       if (r) {
         options.push({ kind: "single", store, label: `All from ${store}`,
@@ -407,7 +483,7 @@
              deliveryRows, totals };
   }
 
-  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, dealInfo, partScore };
+  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, dealInfo, partScore, safeUrl, STORE_HOSTS, flagSuspicious, parseShareParams };
   if (typeof module !== "undefined") module.exports = api;
   root.PCBuildTN = api;
 })(typeof window !== "undefined" ? window : globalThis);

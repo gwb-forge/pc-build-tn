@@ -1532,13 +1532,13 @@
    "id": "p95"
   },
   {
-   "name": "NVMe RIDATA E801 PCIe M.2 SSD 512GB – Stockage Ultra-Rapide pour PC, Gaming et Stations de Travail | Stock Limité NVMe RIDATA Tunisie Best Seller SSD 512GB Tunisie SSD Pour Montage Vidéo 4K Tunisie SSD Pour Modélisation 3D Tunisie SSD Gaming PC Tunisie NVMe RIDATA Prix Tunisie SSD Durable et Fiable Tunisie",
+   "name": "NVMe RIDATA E801 PCIe M.2 SSD 512GB – Stockage Ultra-Rapide pour PC, Gaming et Stations de Travail | Stock Limité NVMe RIDATA Tunisie Best Seller SSD 512GB Tunisie SSD Pour Montage Vidéo 4K Tunisie SS",
    "price": 399.0,
    "store": "MegaPC",
    "url": "https://megapc.tn/shop/product/NVMe-RIDATA-E801-PCIe-M.2-SSD-512GB",
    "category": "ssd",
    "inStock": false,
-   "modelKey": "nvme-ridata-e801-pcie-m-2-ssd-512gb-stockage-ultra-rapide-pour-pc-gaming-et-stations-de-travail-stock-limit-nvme-ridata-tunisie-best-seller-ssd-512gb-tunisie-ssd-pour-montage-vid-o-4k-tunisie-ssd-pour-mod-lisation-3d-tunisie-ssd-gaming-pc-tunisie-nvme-ridata-prix-tunisie-ssd-durable-et-fiable-tunisie",
+   "modelKey": "nvme-ridata-e801-pcie-m-2-ssd-512gb-stockage-ultra-rapide-pour-pc-gaming-et-stations-de-travail-stock-limit-nvme-ridata-tunisie-best-seller-ssd-512gb-tunisie-ssd-pour-montage-vid-o-4k-tunisie-ss",
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
@@ -1834,13 +1834,13 @@
    "id": "p118"
   },
   {
-   "name": "DeepCool PL550D 550W ATX 3.1 – 80 PLUS Bronze, DC-to-DC, Protections Complètes, Ventilateur 120mm HYB Silencieux | DC to DC PSU 120mm HYB Fan Hydro Bearing Power Supply Alimentation PC Stable Protections OPP OVP SCP PSU Gaming 2026 Alimentation PC Tunisie",
+   "name": "DeepCool PL550D 550W ATX 3.1 – 80 PLUS Bronze, DC-to-DC, Protections Complètes, Ventilateur 120mm HYB Silencieux | DC to DC PSU 120mm HYB Fan Hydro Bearing Power Supply Alimentation PC Stable Protecti",
    "price": 149.0,
    "store": "MegaPC",
    "url": "https://megapc.tn/shop/product/DeepCool-PL550D-550W-80-PLUS-Bronze",
    "category": "psu",
    "inStock": true,
-   "modelKey": "deepcool-pl550d-550w-atx-3-1-80-plus-bronze-dc-to-dc-protections-compl-tes-ventilateur-120mm-hyb-silencieux-dc-to-dc-psu-120mm-hyb-fan-hydro-bearing-power-supply-alimentation-pc-stable-protections-opp-ovp-scp-psu-gaming-2026-alimentation-pc-tunisie",
+   "modelKey": "deepcool-pl550d-550w-atx-3-1-80-plus-bronze-dc-to-dc-protections-compl-tes-ventilateur-120mm-hyb-silencieux-dc-to-dc-psu-120mm-hyb-fan-hydro-bearing-power-supply-alimentation-pc-stable-protecti",
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
@@ -1938,19 +1938,6 @@
    "id": "p126"
   },
   {
-   "name": "Boîte d'alimentation MSI MAG A650BNL / 650 Watts / ATX / 80 PLUS Bronze / WHITE",
-   "price": 169.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boite-alimentation-pc-tunisie/87592-boite-d-alimentation-msi-mag-a650bnl-650-watts-atx-80-plus-bronze-white.html",
-   "category": "psu",
-   "inStock": null,
-   "modelKey": "bo-te-d-alimentation-msi-mag-a650bnl-650-watts-atx-80-plus-bronze-white",
-   "wattage": 650,
-   "perf": 65,
-   "firstSeen": "2026-12-17",
-   "id": "p127"
-  },
-  {
    "name": "ALIMENTATION - COOLER MASTER G GOLD 550W V2 FULL RANGE",
    "price": 179.0,
    "store": "SBS",
@@ -1961,20 +1948,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
-   "id": "p128"
-  },
-  {
-   "name": "Alimentation COOLER MASTER MWE Gold V3 650W",
-   "price": 199.0,
-   "store": "SBS",
-   "url": "https://www.sbsinformatique.com/alimentations-tunisie/alimentation-cooler-master-mwe-gold-v3-650w--tunisie",
-   "category": "psu",
-   "inStock": null,
-   "modelKey": "alimentation-cooler-master-mwe-gold-v3-650w",
-   "wattage": 650,
-   "perf": 65,
-   "firstSeen": "2026-12-17",
-   "id": "p129"
+   "id": "p127"
   },
   {
    "name": "MSI MAG A650GL – Alimentation 650W 80 Plus Gold",
@@ -1987,20 +1961,20 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-18",
-   "id": "p130"
+   "id": "p128"
   },
   {
-   "name": "GIGABYTE UD850GM PG5 V2 ICE 850W 80+ Gold – Alimentation ATX 3.1 PCIe 5.0 pour PC Gaming & RTX 40/50 | GIGABYTE UD850GM PG5 V2 ICE  Alimentation 850W Gold  PSU 850W ATX 3.1  Alimentation PCIe 5.0  12VHPWR 12+4 Pin  Alimentation RTX 4090  Alimentation RTX 5080  PSU Gaming White  Alimentation Full White  Power Supply Gold  PSU Modulaire 850W  PC Gaming Haut de Gamme",
+   "name": "GIGABYTE UD850GM PG5 V2 ICE 850W 80+ Gold – Alimentation ATX 3.1 PCIe 5.0 pour PC Gaming & RTX 40/50 | GIGABYTE UD850GM PG5 V2 ICE Alimentation 850W Gold PSU 850W ATX 3.1 Alimentation PCIe 5.0 12VHPWR",
    "price": 422.0,
    "store": "MegaPC",
    "url": "https://megapc.tn/shop/product/GIGABYTE-UD850GM-PG5-V2-ICE-850W-80+-Gold",
    "category": "psu",
    "inStock": true,
-   "modelKey": "gigabyte-ud850gm-pg5-v2-ice-850w-80-gold-alimentation-atx-3-1-pcie-5-0-pour-pc-gaming-rtx-40-50-gigabyte-ud850gm-pg5-v2-ice-alimentation-850w-gold-psu-850w-atx-3-1-alimentation-pcie-5-0-12vhpwr-12-4-pin-alimentation-rtx-4090-alimentation-rtx-5080-psu-gaming-white-alimentation-full-white-power-supply-gold-psu-modulaire-850w-pc-gaming-haut-de-gamme",
+   "modelKey": "gigabyte-ud850gm-pg5-v2-ice-850w-80-gold-alimentation-atx-3-1-pcie-5-0-pour-pc-gaming-rtx-40-50-gigabyte-ud850gm-pg5-v2-ice-alimentation-850w-gold-psu-850w-atx-3-1-alimentation-pcie-5-0-12vhpwr",
    "wattage": 850,
    "perf": 80,
    "firstSeen": "2026-12-17",
-   "id": "p131"
+   "id": "p129"
   },
   {
    "name": "Alimentation SEASONIC TX 550W 80+ GOLD FOCUS PLUS Modulaire",
@@ -2013,7 +1987,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
-   "id": "p132"
+   "id": "p130"
   },
   {
    "name": "Bloc d’Alimentation INCA IPS-1050XN 1050W – 80+ Platinum, Ventilateur 120mm Silencieux, Double Ligne +12V ⚡🖤 | MEGA PC | GIGA TECH",
@@ -2026,7 +2000,7 @@
    "wattage": 1050,
    "perf": 80,
    "firstSeen": "2026-12-17",
-   "id": "p133"
+   "id": "p131"
   },
   {
    "name": "Bloc d’Alimentation INCA IPS-1250XN 1250W 80+ Platinum – Alim Haute Puissance, Rendement Maximal & Silence Absolu | MEGA PC | GIGA TECH",
@@ -2039,6 +2013,32 @@
    "wattage": 1250,
    "perf": 80,
    "firstSeen": "2026-12-17",
+   "id": "p132"
+  },
+  {
+   "name": "ROG Thor 1200W Platinum III ⚡ Alimentation Gaming ATX 3.1 Ultra Puissante | 80+ Platinum, PCIe 5.1, RGB Aura Sync & Écran OLED | Meilleur Prix ROG Thor 1200W Tunisie, Promo Alimentation Gaming Haut de",
+   "price": 1499.0,
+   "store": "MegaPC",
+   "url": "https://megapc.tn/shop/product/ROG-Thor-1200W-III-80-PLUS-Platinum-White",
+   "category": "psu",
+   "inStock": true,
+   "modelKey": "rog-thor-1200w-platinum-iii-alimentation-gaming-atx-3-1-ultra-puissante-80-platinum-pcie-5-1-rgb-aura-sync-cran-oled-meilleur-prix-rog-thor-1200w-tunisie-promo-alimentation-gaming-haut-de",
+   "wattage": 1200,
+   "perf": 80,
+   "firstSeen": "2026-12-18",
+   "id": "p133"
+  },
+  {
+   "name": "ROG Thor 1200W Platinum III ⚡ Alimentation Gaming ATX 3.1 Ultra Puissante | 80+ Platinum, PCIe 5.1, RGB Aura Sync & Écran OLED | Meilleur Prix ROG Thor 1200W Tunisie, Promo Alimentation Gaming Haut de",
+   "price": 1499.0,
+   "store": "MegaPC",
+   "url": "https://megapc.tn/shop/product/ROG-Thor-1200W-III-80-PLUS-Platinum-BLACK",
+   "category": "psu",
+   "inStock": true,
+   "modelKey": "rog-thor-1200w-platinum-iii-alimentation-gaming-atx-3-1-ultra-puissante-80-platinum-pcie-5-1-rgb-aura-sync-cran-oled-meilleur-prix-rog-thor-1200w-tunisie-promo-alimentation-gaming-haut-de",
+   "wattage": 1200,
+   "perf": 80,
+   "firstSeen": "2026-12-18",
    "id": "p134"
   },
   {

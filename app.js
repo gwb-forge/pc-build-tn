@@ -1,8 +1,9 @@
 const { VERSION, CATEGORIES, USE_CASES, esc, shortName, checkCompatibility, totalPrice,
         bestBuild, cheapestBuild, alternativesFor, purchasingOptions,
-        optionTotals, expandRamOptions, confidence, dealInfo } = window.PCBuildTN;
+        optionTotals, expandRamOptions, confidence, dealInfo,
+        safeUrl, flagSuspicious, parseShareParams } = window.PCBuildTN;
 const DATA = window.PC_BUILD_TN_DATA;
-const products = DATA.products;
+const products = flagSuspicious(DATA.products); // quarantine poisoned prices
 const pickerProducts = expandRamOptions(products); // adds 2× identical-stick RAM options
 document.getElementById("fetchDate").textContent = DATA.fetchedAt || "unknown date";
 const storeDates = DATA.storesUpdated || {};
@@ -20,6 +21,8 @@ const stockBadge = (p) => p.inStock === true
     : '<span class="badge unknown">stock unknown — confirm</span>';
 const dealBadge = (p) => { const d = dealInfo(p);
   return d ? `<div class="alt deal">${esc(d.label)}</div>` : ""; };
+const suspiciousBadge = (p) => p.suspicious
+  ? `<div class="alt deal">⚠️ ${esc(p.suspiciousReason || "unusually cheap — verify before purchase")}</div>` : "";
 const CAT_LABEL = { cpu: "CPU", motherboard: "Motherboard", ram: "RAM", gpu: "GPU",
                     ssd: "SSD", psu: "PSU", case: "Case", cooler: "Cooler" };
 
@@ -46,10 +49,13 @@ function buildTable(build) {
     const note = alt
       ? `<div class="alt">${alt.price < p.price ? "Cheaper same model" : "Same model also"} at
          ${esc(alt.store)}: ${fmt(alt.price)} ${stockBadge(alt)}</div>` : "";
+    const href = safeUrl(p.url, p.store);
+    const titleHtml = href
+      ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(p.name)}">${esc(shortName(p.name))}</a>`
+      : `<span title="${esc(p.name)}">${esc(shortName(p.name))}</span> <span class="badge out">link blocked (unexpected store address)</span>`;
     cards += `<div class="part">
       <div class="part-cat">${CAT_LABEL[cat]}</div>
-      <div class="part-main"><a href="${esc(p.url)}" target="_blank" rel="noopener"
-        title="${esc(p.name)}">${esc(shortName(p.name))}</a>${dealBadge(p)}${ramNote}${note}
+      <div class="part-main">${titleHtml}${suspiciousBadge(p)}${dealBadge(p)}${ramNote}${note}
         <div class="part-store">${esc(p.store)} ${stockBadge(p)}</div></div>
       <div class="price">${fmt(p.price)}</div></div>`;
   }
@@ -111,8 +117,10 @@ tabParts.onclick = () => { tabParts.classList.add("active"); tabBudget.classList
 
 // Budget mode
 function runBudget(pushUrl = true) {
-  const budget = Number(document.getElementById("budget").value);
-  const useCase = document.getElementById("useCase").value;
+  const rawBudget = Number(document.getElementById("budget").value);
+  const budget = Number.isFinite(rawBudget) ? Math.min(50000, Math.max(0, rawBudget)) : 0;
+  const rawUse = document.getElementById("useCase").value;
+  const useCase = Object.hasOwn(USE_CASES, rawUse) ? rawUse : "gaming";
   const el = document.getElementById("budgetResult");
   if (pushUrl && window.history?.replaceState) {
     const q = `?budget=${encodeURIComponent(budget)}&use=${encodeURIComponent(useCase)}`;
@@ -154,7 +162,7 @@ const selects = {};
 for (const cat of CATEGORIES) {
   const div = document.createElement("div"); div.className = "picker";
   const opts = pickerProducts.filter((p) => p.category === cat).sort((a, b) => a.price - b.price)
-    .map((p) => { const d = dealInfo(p); return `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${d ? ` · ${esc(d.label)}` : ""}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`; }).join("");
+    .map((p) => { const d = dealInfo(p); return `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${d ? ` · ${esc(d.label)}` : ""}${p.suspicious ? " · ⚠️ unusually cheap — verify before purchase" : ""}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`; }).join("");
   div.innerHTML = `<label>${CAT_LABEL[cat]}</label><select id="pick-${cat}"><option value="">— none —</option>${opts}</select>`;
   pickers.appendChild(div);
   selects[cat] = div.querySelector("select");
@@ -174,9 +182,8 @@ function renderParts() {
 
 // Default result on load; URL params (?budget=&use=) win over defaults.
 (function init() {
-  const q = new URLSearchParams(window.location.search);
-  const budget = Number(q.get("budget"));
+  const { budget, use } = parseShareParams(window.location.search);
   if (budget >= 800) document.getElementById("budget").value = budget;
-  if (USE_CASES[q.get("use")]) document.getElementById("useCase").value = q.get("use");
+  if (use) document.getElementById("useCase").value = use;
   runBudget(false);
 })();

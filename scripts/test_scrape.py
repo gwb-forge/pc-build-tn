@@ -66,4 +66,55 @@ check(products[1]["firstSeen"] == "2026-12-01"
 check(products[2]["firstSeen"] == "2026-12-18" and "priceChangedAt" not in products[2],
       "new product firstSeen=today, no fake drop")
 
+
+# --- v3.3 security hardening: malicious fixtures ---
+for bad in ["javascript:alert(1)", "data:text/html,x", "//evil.tn/x",
+            "https://tunisianet.com.tn.evil.tn/x", "https://evil.tn/x",
+            "http://spacenet.tn/x", "https://user:pass@spacenet.tn/x",
+            "https://spacenet.tn:8443/x", " https://spacenet.tn/x", "", None]:
+    check(not sc.valid_product_url(bad, "Spacenet"), f"valid_product_url rejects {bad!r}")
+check(sc.valid_product_url("https://spacenet.tn/gpu/1.html", "Spacenet"),
+      "valid_product_url allows real store URL")
+check(not sc.valid_product_url("https://spacenet.tn/x", "Wiki"),
+      "valid_product_url rejects other store host")
+check(len(sc.clean_name("x" * 500)) == 200, "oversized name capped at 200 chars")
+check("\x00" not in sc.clean_name("a\x00b\x1fc"), "control chars stripped from name")
+check(sc.UA.startswith("PCBuildTNBot/"), f"honest bot UA ({sc.UA})")
+
+def prod(**kw):
+    base = {"name": "Carte Graphique RTX 4060", "price": 1149, "store": "Wiki",
+            "url": "https://wiki.tn/gpu-x/", "category": "gpu",
+            "modelKey": "rtx4060", "inStock": True}
+    return {**base, **kw}
+check(sc.validate([prod()]) is None, "validate accepts a clean product")
+check(sc.validate([prod(url="javascript:alert(1)")]) is not None,
+      "validate rejects javascript: URL")
+check(sc.validate([prod(url="https://evil.tn/x")]) is not None,
+      "validate rejects wrong-host URL")
+check(sc.validate([prod(name="x" * 201)]) is not None, "validate rejects oversized name")
+check(sc.validate([prod(price=float("inf"))]) is not None, "validate rejects infinite price")
+check(sc.validate([prod(price=99999)]) is not None, "validate rejects absurd price")
+check(sc.validate([prod(inStock="yes")]) is not None, "validate rejects non-bool stock")
+check(sc.validate([prod(store="EvilStore")]) is not None, "validate rejects unknown store")
+
+poison = prod(price=25)
+items = [prod(price=1149), prod(price=1200, url="https://wiki.tn/a/"),
+         prod(price=1300, url="https://wiki.tn/b/"), poison]
+sc.flag_suspicious(items)
+check(poison.get("suspicious") is True,
+      f"poisoned 25 DT GPU quarantined ({poison.get('suspiciousReason')})")
+promo = prod(price=800, oldPrice=1150, promo=True, url="https://wiki.tn/c/")
+sc.flag_suspicious([prod(price=1149), prod(price=1200, url="https://wiki.tn/a/"),
+                    prod(price=1300, url="https://wiki.tn/b/"), promo])
+check(not promo.get("suspicious"), "genuine promo not quarantined")
+drop = prod(category="cpu", modelKey="ryzen5-5600", price=200, prevPrice=400,
+            name="Processeur Ryzen 5 5600", url="https://wiki.tn/cpu/")
+sc.flag_suspicious([drop])
+check(drop.get("suspicious") is True, ">40% drop quarantined in scraper")
+try:
+    sc.fetch("https://evil.tn/x", store="Wiki")
+    check(False, "fetch refuses off-allowlist URL before requesting")
+except ValueError:
+    check(True, "fetch refuses off-allowlist URL before requesting")
+
 raise SystemExit(1 if fails else 0)

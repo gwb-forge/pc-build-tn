@@ -231,5 +231,59 @@ assert(P.every((p) => !p.promoEnd || /^20\d\d-\d\d-\d\d$/.test(p.promoEnd)),
   "promoEnd dates are ISO when present");
 console.log(`  info - promos in data: ${P.filter((p) => p.promo).length}, with oldPrice: ${P.filter((p) => p.oldPrice).length}, with end date: ${P.filter((p) => p.promoEnd).length}, price drops: ${P.filter((p) => p.prevPrice && p.price < p.prevPrice).length}`);
 
+
+// --- v3.3 security hardening: malicious fixtures ---
+// URL allowlist: javascript:/data:/protocol-relative/wrong-host/creds/port
+for (const bad of ["javascript:alert(1)", "JaVaScRiPt:alert(1)",
+    "data:text/html,<script>alert(1)</script>", "//evil.tn/x",
+    "https://tunisianet.com.tn.evil.tn/x", "https://evil.tn/x",
+    "http://spacenet.tn/x", "https://user:pass@spacenet.tn/x",
+    "https://spacenet.tn:8443/x", " https://spacenet.tn/x",
+    "java\tscript:alert(1)", "", null, 42]) {
+  assert(E.safeUrl(bad, "Spacenet") === null, `safeUrl rejects ${JSON.stringify(bad)}`);
+}
+assert(E.safeUrl("https://spacenet.tn/gpu/1-rtx.html", "Spacenet")
+  === "https://spacenet.tn/gpu/1-rtx.html", "safeUrl allows real store URL");
+assert(E.safeUrl("https://www.tunisianet.com.tn/x.html", "Tunisianet") !== null,
+  "safeUrl allows www host for Tunisianet");
+assert(E.safeUrl("https://spacenet.tn/x", "Wiki") === null,
+  "safeUrl rejects another store's host under Wiki name");
+assert(P.every((p) => E.safeUrl(p.url, p.store) !== null),
+  "every URL in current data passes the allowlist");
+// Script-tag name stays inert text
+assert(!/[<>]/.test(E.esc('<script>alert(1)</script>')), "script-tag name escaped");
+// Price poisoning: RTX 4090-style listing at 25 DT must not win
+const poisonGpu = { id: "evil", name: "Carte Graphique RTX 4060", category: "gpu",
+  modelKey: "rtx4060", price: 25, store: "Wiki", url: "https://wiki.tn/evil/",
+  inStock: true, tdp: 115, perf: 70 };
+const poisoned = [...P.map((p) => ({ ...p })), poisonGpu];
+const poisonBuild = E.bestBuild(poisoned, 2500, "gaming");
+assert(poisonGpu.suspicious === true, `poisoned 25 DT GPU quarantined (${poisonGpu.suspiciousReason})`);
+assert(poisonBuild && poisonBuild.build.gpu.id !== "evil",
+  `optimizer does not pick poisoned GPU (chose ${poisonBuild?.build.gpu.name} ${poisonBuild?.build.gpu.price}DT)`);
+assert(!E.alternativesFor(poisoned, poisonBuild.build.gpu).some((p) => p.id === "evil"),
+  "poisoned listing not shown as same-model alternative");
+// Median rule + promo exemption + drop rule
+const med = [1000, 1100, 1200].map((price, i) => ({ id: "m" + i, category: "gpu",
+  modelKey: "rtx4060", price, store: "Wiki", inStock: true }));
+const cheap = { id: "cheap", category: "gpu", modelKey: "rtx4060", price: 400,
+  store: "Wiki", inStock: true };
+const genuinePromo = { id: "promo", category: "gpu", modelKey: "rtx4060", price: 800,
+  oldPrice: 1150, promo: true, store: "Wiki", inStock: true };
+const bigDrop = { id: "drop", category: "cpu", modelKey: "ryzen5-5600", price: 200,
+  prevPrice: 400, store: "Wiki", inStock: true };
+E.flagSuspicious([...med, cheap, genuinePromo, bigDrop]);
+assert(cheap.suspicious === true, "listing <50% of same-model median quarantined");
+assert(!genuinePromo.suspicious, "genuine promo with oldPrice context not quarantined");
+assert(bigDrop.suspicious === true, ">40% day-over-day drop quarantined");
+// Share params: __proto__/constructor/huge/NaN budgets
+assert(E.parseShareParams("?budget=2500&use=__proto__").use === null, "use=__proto__ rejected");
+assert(E.parseShareParams("?use=constructor").use === null, "use=constructor rejected");
+assert(E.parseShareParams("?use=gaming").use === "gaming", "use=gaming accepted");
+assert(E.parseShareParams("?budget=9999999999").budget === 50000, "huge budget clamped to 50000");
+assert(E.parseShareParams("?budget=NaN").budget === 0, "NaN budget -> 0");
+assert(E.parseShareParams("?budget=-500").budget === 0, "negative budget clamped to 0");
+assert(E.parseShareParams("?budget=1e999").budget === 0, "infinite budget -> 0");
+
 if (failures) { console.error(`\n${failures} assertion(s) FAILED`); process.exit(1); }
 console.log("\nAll assertions passed.");

@@ -91,11 +91,59 @@ so price history comes for free.
 The scraper (`scripts/scrape.py`, Python standard library only) is built to be
 safe unattended:
 
-- Polite: normal user agent, 1 s between requests, timeouts, max 2 retries
+- Polite + honest: `PCBuildTNBot/3.3 (+https://pc-build-tn.netlify.app/)`
+  user agent (all 5 stores answer it with HTTP 200, verified 2026-12-18),
+  1 s between requests, timeouts, max 2 retries, capped response sizes
 - Per-store merge: a store's data is replaced only if that store scraped
   successfully with a sane product count; failed stores keep their last good data
 - If every store fails, it exits non-zero and changes nothing
 - Products are validated before writing; writes are atomic
+
+## Security
+
+Store listings are treated as untrusted claims, not facts (v3.3 hardening
+after a 5-agent audit + simulated attacks):
+
+- **Link allowlist** — product links must be `https` on the exact host of
+  the named store (e.g. Wiki listings must link to `wiki.tn`), enforced
+  in the scraper before writing data and again in the browser before
+  rendering; anything else (`javascript:`, phishing lookalike,
+  protocol-relative, credentials, odd ports) is dropped or rendered
+  non-clickable. The scraper also validates redirect hops and final
+  URLs before fetching product pages.
+- **Price-anomaly quarantine** — a listing priced under 50% of its
+  model's cross-store median, below a plausible category floor, or
+  dropped >40% since the previous check is flagged "unusually cheap —
+  verify before purchase", excluded from the optimizer and same-model
+  alternatives, and labelled in parts mode. Genuine promos with a barred
+  old price near the reference are not quarantined for being discounted.
+- **Escaping + CSP** — store strings are HTML-escaped before rendering,
+  and Netlify serves a strict Content-Security-Policy
+  (`default-src 'none'; script-src 'self'; … frame-ancestors 'none'`)
+  plus `nosniff`, referrer and permissions policies as a backstop.
+- **Share-link params** — budget is clamped to a finite 0–50,000 DT and
+  the use case is allowlisted by own key (`__proto__` etc. rejected).
+- **Pipeline** — GitHub Actions are pinned to commit SHAs, the write
+  token is not persisted during scraping (`persist-credentials: false`,
+  token passed only to the push step), job permissions are
+  `contents: write` only, 30-minute timeout, and the workflow must
+  never gain a `pull_request` trigger. Scraper responses are size-capped
+  (3 MB pages / 10 MB sitemap, decompression capped), names are
+  control-stripped and capped at 200 chars, and validation enforces
+  strict types and per-category price bounds.
+- **Robots honesty** — checked 2026-12-18: Tunisianet's robots.txt
+  allows our search path and Mega PC's intent is `Allow: /`, but
+  Spacenet, SBS and Wiki disallow their search endpoints. Switching
+  those three to category/sitemap product-page scraping would mean far
+  more requests per day, so for now the scraper uses search pages once
+  daily at low volume with an honest bot user agent and contact URL,
+  and never bypasses paywalls or logins (none are involved). Asking
+  those stores for permission or a product feed is the proper fix and
+  is on the roadmap; if a store asks us to stop, we stop.
+
+Malicious-fixture tests (javascript:/wrong-host URLs, script-tag names,
+poisoned 25 DT GPU, `__proto__` use case, huge budget, oversized names)
+run in both test suites.
 
 ## Run locally
 
@@ -117,7 +165,7 @@ limited-deal badges; exits non-zero on failure):
 
 ```bash
 node scripts/test.js
-python3 scripts/test_scrape.py   # deal-date parsing + history stamping
+python3 scripts/test_scrape.py   # deal dates, history, security fixtures
 ```
 
 ## Tech

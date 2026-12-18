@@ -5,6 +5,18 @@
   publish = "."
   command = ""
 
+# Security headers (v3.3): the site needs no inline script/style, no
+# frames, no forms, no external resources. CSP without 'unsafe-inline'
+# also blocks javascript: links as a backstop to the URL allowlist.
+# WhatsApp share is plain navigation, unaffected by connect-src.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
 # Price data changes daily; keep its cache short so visitors see fresh prices.
 [[headers]]
   for = "/data/*"

@@ -6,7 +6,16 @@ SBS Informatique, Mega PC),
 curates them into data/products.json + data/products.js.
 
 Safety rules for scheduled runs:
-- Polite: normal browser UA, 1s sleep between requests, 20s timeout, max 2 retries.
+- Polite + honest: PCBuildTNBot UA with site URL (verified 2026-12-18:
+  all 5 stores answer it with HTTP 200), 1s sleep, 20s timeout, max 2
+  retries, capped response sizes. Robots note: Spacenet/SBS/Wiki
+  robots.txt disallow their search endpoints (checked 2026-12-18 via
+  robotparser); Tunisianet allows, MegaPC's robots intent is Allow: /
+  (duplicate groups confuse parsers). Category/sitemap product-page
+  scraping for the three would mean far more requests per day, so for
+  now search pages are used at low daily volume with an honest UA;
+  asking the stores for permission/a feed is the proper fix. No
+  paywalls/auth are bypassed (none involved).
 - Per-store merge: a store's products are replaced only if that store scraped
   successfully with a sane product count. Failed stores keep their last good data.
 - If every store fails, exit non-zero and change nothing.
@@ -29,7 +38,9 @@ Safety rules for scheduled runs:
 """
 import datetime
 import gzip
+import math
 import http.client
+import io
 import html
 import json
 import pathlib
@@ -42,8 +53,27 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+UA = "PCBuildTNBot/3.3 (+https://pc-build-tn.netlify.app/)"
+MAX_PAGE_BYTES = 3 * 1024 * 1024      # search/product pages (largest seen ~1.5MB)
+MAX_SITEMAP_BYTES = 10 * 1024 * 1024
+MAX_NAME_CHARS = 200
+# Exact product-link hosts per store (verified against current data
+# 2026-12-18). Store data is untrusted: a listing URL pointing anywhere
+# else (javascript:, phishing lookalike, protocol-relative) is dropped.
+STORE_HOSTS = {
+    "Tunisianet": {"tunisianet.com.tn", "www.tunisianet.com.tn"},
+    "Spacenet": {"spacenet.tn"},
+    "Wiki": {"wiki.tn"},
+    "SBS": {"sbsinformatique.com", "www.sbsinformatique.com"},
+    "MegaPC": {"megapc.tn"},
+}
+# Plausible price bounds (DT) for validation; quarantine floors below are
+# stricter and only flag, never reject a whole store.
+PRICE_BOUNDS = {"cpu": (20, 5000), "motherboard": (20, 5000), "ram": (20, 5000),
+                "gpu": (20, 15000), "ssd": (20, 5000), "psu": (20, 3000),
+                "case": (20, 3000), "cooler": (10, 2000)}
+PRICE_FLOORS = {"cpu": 150, "motherboard": 80, "ram": 60, "gpu": 250,
+                "ssd": 80, "psu": 60, "case": 35, "cooler": 20}
 SLEEP_S = 1.0
 TIMEOUT_S = 20
 MAX_RETRIES = 2
@@ -72,8 +102,67 @@ QUERIES = {
 CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"]
 
 
-def fetch(url):
-    """GET with retries on network errors / 5xx. Returns decoded HTML."""
+def valid_product_url(url, store):
+    """True only for https URLs on the named store's exact host(s).
+
+    Rejects javascript:/data:, protocol-relative, credentials,
+    non-standard ports, whitespace/control characters, lookalike hosts.
+    """
+    if not isinstance(url, str) or not url or len(url) > 2048:
+        return False
+    if any(ord(c) <= 0x20 or ord(c) == 0x7f for c in url):
+        return False
+    try:
+        u = urllib.parse.urlparse(url)
+        port = u.port
+    except ValueError:
+        return False
+    return (u.scheme == "https" and not u.username and not u.password
+            and port in (None, 443)
+            and (u.hostname or "").lower() in STORE_HOSTS.get(store, set()))
+
+
+def clean_name(name):
+    """Strip control chars, collapse whitespace, cap length (untrusted)."""
+    name = re.sub(r"[\x00-\x1f\x7f]", " ", str(name or ""))
+    return re.sub(r"\s+", " ", name).strip()[:MAX_NAME_CHARS]
+
+
+class _RedirectGuard(urllib.request.HTTPRedirectHandler):
+    """Validate every redirect hop against the store host allowlist."""
+    def __init__(self, store):
+        self.store = store
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if self.store and not valid_product_url(newurl, self.store):
+            raise urllib.error.HTTPError(
+                newurl, code, "redirect leaves store host allowlist", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _read_capped(resp, max_bytes):
+    chunks, total = [], 0
+    while True:
+        chunk = resp.read(65536)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError(f"response exceeds {max_bytes} bytes")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def fetch(url, store=None, max_bytes=MAX_PAGE_BYTES):
+    """GET with retries on network errors / 5xx. Returns decoded HTML.
+
+    When store is given, the URL and every redirect hop must stay on
+    that store's https host allowlist (SSRF/phishing guard), and the
+    final URL is re-validated. Body and decompressed sizes are capped.
+    """
+    if store and not valid_product_url(url, store):
+        raise ValueError(f"URL not on {store} host allowlist: {url!r}")
+    opener = urllib.request.build_opener(_RedirectGuard(store))
     last_err = None
     for attempt in range(MAX_RETRIES + 1):
         try:
@@ -83,10 +172,15 @@ def fetch(url):
                 "Accept-Language": "fr,en;q=0.8",
                 "Accept-Encoding": "gzip",
             })
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
-                body = resp.read()
+            with opener.open(req, timeout=TIMEOUT_S) as resp:
+                if store and not valid_product_url(resp.geturl(), store):
+                    raise ValueError(f"final URL left {store} allowlist: {resp.geturl()!r}")
+                body = _read_capped(resp, max_bytes)
                 if resp.headers.get("Content-Encoding") == "gzip":
-                    body = gzip.decompress(body)
+                    # Cap during decompression, not after (zip-bomb guard).
+                    body = gzip.GzipFile(fileobj=io.BytesIO(body)).read(max_bytes + 1)
+                    if len(body) > max_bytes:
+                        raise ValueError(f"decompressed body exceeds {max_bytes} bytes")
                 return body.decode("utf-8", "ignore")
         except urllib.error.HTTPError as e:
             last_err = e
@@ -300,7 +394,8 @@ def scrape_megapc(max_per_cat=8):
     """Sitemap discovery + JSON-LD offers. Returns (raw, errors)."""
     raw, errors = [], []
     try:
-        sitemap = fetch("https://megapc.tn/sitemap-0.xml")
+        sitemap = fetch("https://megapc.tn/sitemap-0.xml", store="MegaPC",
+                        max_bytes=MAX_SITEMAP_BYTES)
     except Exception as e:
         return raw, [f"sitemap: {e}"]
     urls = re.findall(r"<loc>(https://megapc\.tn/shop/product/[^<]+)</loc>", sitemap)
@@ -316,12 +411,17 @@ def scrape_megapc(max_per_cat=8):
                 break
         for url in picked:
             try:
-                item = parse_megapc_product(fetch(url), url)
+                item = parse_megapc_product(fetch(url, store="MegaPC"), url)
                 if item:
                     name, href, price_text, stock, promo_flag = item
                     price = parse_price(price_text)
+                    # JSON-LD offers.url is store-controlled: only keep
+                    # it if it stays on MegaPC's host, else use the
+                    # sitemap URL we actually fetched.
+                    if not valid_product_url(href, "MegaPC"):
+                        href = url
                     if price is not None and price >= 20:
-                        raw.append({"name": html.unescape(name).strip(),
+                        raw.append({"name": clean_name(html.unescape(name)),
                                     "url": href, "price": price, "store": "MegaPC",
                                     "category": cat, "stock_raw": stock,
                                     "promo_flag": promo_flag})
@@ -340,7 +440,7 @@ def scrape_store(store):
         for q in queries:
             url = STORES[store].format(q=urllib.parse.quote_plus(q))
             try:
-                page = fetch(url)
+                page = fetch(url, store=store)
                 items = parse_wiki(page) if store == "Wiki" else \
                     parse_sbs(page) if store == "SBS" else parse_prestashop(page, store)
                 # Dedup repeated listings (SBS repeats each result 3x and
@@ -351,13 +451,16 @@ def scrape_store(store):
                         seen_urls.add(item[1])
                         unique.append(item)
                 for name, href, price_text, stock, old_text in unique[:30]:
+                    href = html.unescape(href)
+                    if not valid_product_url(href, store):
+                        continue  # off-allowlist link: drop the listing
                     price = parse_price(price_text)
                     if price is None or price < 20:
                         continue
                     old_price = parse_price(old_text) if old_text else None
                     raw.append({
-                        "name": html.unescape(re.sub(r"\s+", " ", name)).strip(),
-                        "url": html.unescape(href),
+                        "name": clean_name(html.unescape(name)),
+                        "url": href,
                         "price": price,
                         "store": store,
                         "category": cat,
@@ -466,7 +569,7 @@ def case_form_factors(name):
 def curate(raw):
     out = []
     for r in raw:
-        name, cat = r["name"], r["category"]
+        name, cat = clean_name(r["name"]), r["category"]
         if BAD.search(name):
             continue
         p = {"name": name, "price": r["price"], "store": r["store"], "url": r["url"],
@@ -630,7 +733,7 @@ def cap_categories(products, cap=24):
     for cat in CATEGORIES:
         groups = {}
         for p in sorted((x for x in products if x["category"] == cat),
-                        key=lambda x: x["price"]):
+                        key=lambda x: (bool(x.get("suspicious")), x["price"])):
             groups.setdefault((_subgroup(p), p["store"]), []).append(p)  # store diversity too
         kept = []
         while len(kept) < cap and any(groups.values()):
@@ -642,15 +745,72 @@ def cap_categories(products, cap=24):
 
 
 def validate(products):
+    """Strict schema for untrusted store data. Returns error or None."""
     for p in products:
         for field in ("name", "price", "store", "url", "category", "modelKey"):
             if not p.get(field):
                 return f"missing {field}: {p}"
-        if not isinstance(p["price"], (int, float)) or p["price"] <= 0:
-            return f"bad price: {p}"
+        if not isinstance(p["name"], str) or len(p["name"]) > MAX_NAME_CHARS \
+                or re.search(r"[\x00-\x1f\x7f]", p["name"]):
+            return f"bad name: {p}"
+        if p["store"] not in STORE_HOSTS:
+            return f"unknown store: {p}"
+        if not valid_product_url(p["url"], p["store"]):
+            return f"url off {p['store']} host allowlist: {p}"
         if p["category"] not in CATEGORIES:
             return f"bad category: {p}"
+        lo, hi = PRICE_BOUNDS[p["category"]]
+        if not isinstance(p["price"], (int, float)) or isinstance(p["price"], bool) \
+                or not math.isfinite(p["price"]) or not lo <= p["price"] <= hi:
+            return f"price outside {p['category']} bounds {lo}-{hi}: {p}"
+        if p.get("inStock") not in (True, False, None):
+            return f"bad inStock: {p}"
+        if not isinstance(p["modelKey"], str) or len(p["modelKey"]) > 200:
+            return f"bad modelKey: {p}"
     return None
+
+
+def flag_suspicious(products):
+    """Price-anomaly quarantine (mirror of engine.js flagSuspicious).
+
+    Flags listings <50% of same-model median, below category floor, or
+    dropped >40% since last check. Genuine promos (barred old price near
+    the reference, <=50% off it) are exempt. Flagged listings stay in
+    the data with a warning but the optimizer must not pick them.
+    """
+    from statistics import median
+    by_model = {}
+    for p in products:
+        if p.get("inStock") is False or not p.get("price", 0) > 0:
+            continue
+        by_model.setdefault((p["category"], p["modelKey"]), []).append(p["price"])
+    for p in products:
+        if p.get("suspicious") or not p.get("price", 0) > 0:
+            continue
+        def promo_exempt(reference):
+            old = p.get("oldPrice")
+            return bool(old and old > p["price"] and p["price"] >= 0.5 * old
+                        and (not reference or old >= 0.7 * reference))
+        prices = by_model.get((p["category"], p["modelKey"]), [])
+        med = median(prices) if len(prices) >= 3 else None
+        floor = PRICE_FLOORS[p["category"]]
+        if med and p["price"] < 0.5 * med and not promo_exempt(med):
+            p["suspicious"] = True
+            p["suspiciousReason"] = (
+                f"unusually cheap — verify before purchase (listed "
+                f"{round(p['price'])} DT vs ~{round(med)} DT median for this model)")
+        elif p["price"] < floor and not promo_exempt(floor):
+            p["suspicious"] = True
+            p["suspiciousReason"] = (
+                f"unusually cheap — verify before purchase (listed "
+                f"{round(p['price'])} DT, below the plausible floor for a {p['category']})")
+        elif p.get("prevPrice") and p["price"] < 0.6 * p["prevPrice"] \
+                and not promo_exempt(p["prevPrice"]):
+            p["suspicious"] = True
+            p["suspiciousReason"] = (
+                f"unusually cheap — verify before purchase (dropped from "
+                f"{round(p['prevPrice'])} DT to {round(p['price'])} DT since our last check)")
+    return products
 
 
 def load_existing():
@@ -681,7 +841,7 @@ def enrich_promo_dates(products, today, cap=40):
         if fetched >= cap:
             break
         try:
-            start, end = parse_promo_dates(fetch(p["url"]))
+            start, end = parse_promo_dates(fetch(p["url"], store=p["store"]))
         except Exception:
             continue
         fetched += 1
@@ -766,8 +926,15 @@ def main():
                   f"keeping previous {cat} products", file=sys.stderr)
             merged = [p for p in merged if p["category"] != cat] + \
                 [p for p in existing["products"] if p["category"] == cat]
-    merged = cap_categories(merged)
+    for p in merged:  # kept-old data predates name caps; sanitize it too
+        p["name"] = clean_name(p["name"])
     stamp_history(merged, existing, today)
+    flag_suspicious(merged)
+    n_susp = sum(1 for p in merged if p.get("suspicious"))
+    if n_susp:
+        print(f"WARNING: {n_susp} suspicious-price listing(s) quarantined "
+              f"from the optimizer", file=sys.stderr)
+    merged = cap_categories(merged)
     n_dates = enrich_promo_dates(merged, today)
     print(f"Promo date enrichment: fetched {n_dates} product pages; "
           f"{sum(1 for p in merged if p.get('promo'))} promo products, "
