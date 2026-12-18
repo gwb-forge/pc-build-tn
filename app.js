@@ -14,11 +14,13 @@ document.getElementById("versionFooter").textContent =
 
 const fmt = (n) => n.toLocaleString("fr-TN") + " DT";
 // Confidence label: stock is only confirmed where the store declares it.
-const stockBadge = (p) => p.inStock === true
-  ? '<span class="badge">✓ confirmed in stock</span>'
-  : p.inStock === false
-    ? '<span class="badge out">out of stock (excluded)</span>'
-    : '<span class="badge unknown">stock unknown — confirm</span>';
+const stockBadge = (p) => p.availability === "arrivage"
+  ? '<span class="badge out">en arrivage — not yet available (excluded)</span>'
+  : p.inStock === true
+    ? '<span class="badge">✓ confirmed in stock</span>'
+    : p.inStock === false
+      ? '<span class="badge out">out of stock (excluded)</span>'
+      : '<span class="badge unknown">stock unknown — confirm</span>';
 const dealBadge = (p) => { const d = dealInfo(p);
   return d ? `<div class="alt deal">${esc(d.label)}</div>` : ""; };
 const suspiciousBadge = (p) => p.suspicious
@@ -162,7 +164,7 @@ const selects = {};
 for (const cat of CATEGORIES) {
   const div = document.createElement("div"); div.className = "picker";
   const opts = pickerProducts.filter((p) => p.category === cat).sort((a, b) => a.price - b.price)
-    .map((p) => { const d = dealInfo(p); return `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${d ? ` · ${esc(d.label)}` : ""}${p.suspicious ? " · ⚠️ unusually cheap — verify before purchase" : ""}${p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`; }).join("");
+    .map((p) => { const d = dealInfo(p); return `<option value="${esc(p.id)}">${p.buyTwo ? "2× identical sticks (buy 2): " : ""}${esc(shortName(p.name))} — ${fmt(p.price)}${p.buyTwo ? " for both" : ""} @ ${esc(p.store)}${d ? ` · ${esc(d.label)}` : ""}${p.suspicious ? " · ⚠️ unusually cheap — verify before purchase" : ""}${p.availability === "arrivage" ? " (en arrivage — not yet available)" : p.inStock === false ? " (out of stock)" : p.inStock === true ? " (in stock)" : " (stock unknown)"}</option>`; }).join("");
   div.innerHTML = `<label>${CAT_LABEL[cat]}</label><select id="pick-${cat}"><option value="">— none —</option>${opts}</select>`;
   pickers.appendChild(div);
   selects[cat] = div.querySelector("select");

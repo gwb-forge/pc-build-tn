@@ -278,6 +278,33 @@ def parse_promo_dates(page):
     return clean(m.group(1)), clean(m.group(2))
 
 
+# "En arrivage" / preorder / backorder = not buyable yet. It must be
+# excluded exactly like out-of-stock (a commenter caught it falling
+# through to "stock unknown", which the optimizer treats as available).
+ARRIVAGE_RE = re.compile(
+    r"en arrivage|pr[ée]commande|pre[- ]?order|back[- ]?order|"
+    r"sur commande|bient[ôo]t disponible|available-on-backorder", re.I)
+OUT_OF_STOCK_RE = re.compile(
+    r"rupture|hors stock|outofstock|out of stock|sold ?out|[ée]puis[ée]|indisponible", re.I)
+IN_STOCK_RE = re.compile(r"en stock|instock|in stock", re.I)
+
+
+def stock_label(text):
+    """Normalize stock text/classes to a label, or None if undeclared.
+
+    Order matters: WooCommerce backorder items often carry the instock
+    class too, so arrivage wins over in-stock.
+    """
+    t = text or ""
+    if ARRIVAGE_RE.search(t):
+        return "En arrivage"
+    if OUT_OF_STOCK_RE.search(t):
+        return "Rupture de stock"
+    if IN_STOCK_RE.search(t):
+        return "En stock"
+    return None
+
+
 def parse_prestashop(page, store):
     out = []
     old_by_url = _old_prices_by_url(
@@ -288,9 +315,9 @@ def parse_prestashop(page, store):
         # duplicate the same listings without stock, so never run both.
         for m in re.finditer(
                 r'<a[^>]+href="(https://www\.tunisianet\.com\.tn/[^"]+\.html)"[^>]*title="([^"]{8,140})"[^>]*>.*?'
-                r'(En stock|Rupture de stock|Hors stock|stock_availability).*?itemprop="price" class="price">\s*([\d\s\u202f.,]+)\s*DT',
+                r'(En arrivage|Pr[ée]commande|Sur commande|En stock|Rupture de stock|Hors stock|stock_availability).*?itemprop="price" class="price">\s*([\d\s\u202f.,]+)\s*DT',
                 page, re.S):
-            out.append((m.group(2), m.group(1), m.group(4), m.group(3),
+            out.append((m.group(2), m.group(1), m.group(4), stock_label(m.group(3)),
                         old_by_url.get(html.unescape(m.group(1)))))
         if not out:
             for m in re.finditer(
@@ -300,9 +327,9 @@ def parse_prestashop(page, store):
                             old_by_url.get(html.unescape(m.group(1)))))
         return out
     for m in re.finditer(
-            r'class="product_name"\s*><a href="([^"]+)">\s*([^<]+)</a>.*?class="price">\s*([\d\s\u202f.,]+)\s*DT',
+            r'class="product_name"\s*><a href="([^"]+)">\s*([^<]+)</a>(.*?)class="price">\s*([\d\s\u202f.,]+)\s*DT',
             page, re.S):
-        out.append((m.group(2), m.group(1), m.group(3), None,
+        out.append((m.group(2), m.group(1), m.group(4), stock_label(m.group(3)),
                     old_by_url.get(html.unescape(m.group(1)))))
     return out
 
@@ -322,8 +349,7 @@ def parse_wiki(page):
         price = ins or re.search(r'woocommerce-Price-amount amount"><bdi>\s*([\d\s\u202f.,]+)', body)
         if not (link and title and price):
             continue
-        stock = "En stock" if "instock" in classes else \
-            "Rupture de stock" if "outofstock" in classes else None
+        stock = stock_label(classes + " " + re.sub(r"<[^>]+>", " ", body))
         out.append((title.group(1), link.group(1), price.group(1), stock,
                     dele.group(1) if dele and ins else None))
     return out
@@ -334,15 +360,16 @@ def parse_sbs(page):
 
     Search pages prepend ~10 unrelated popup products and repeat each
     result (grid/list/popup); curation filters the noise and dedup by
-    URL collapses repeats. No stock markup observed: stock unknown.
+    URL collapses repeats. Stock text is read from the block when the
+    theme prints it (e.g. "En arrivage"); otherwise stock unknown.
     """
     out = []
     old_by_url = _old_prices_by_url(page, r'product-title"><a href="([^"]+)"><h6>')
     for m in re.finditer(
             r'product-title"><a href="([^"]+)"><h6>([^<]+)</h6></a></div>'
-            r'.*?<span class="price">\s*([\d\s\u202f.,]+)(?:&nbsp;|\s)*(?:TND|DT)',
+            r'(.*?)<span class="price">\s*([\d\s\u202f.,]+)(?:&nbsp;|\s)*(?:TND|DT)',
             page, re.S):
-        out.append((m.group(2), m.group(1), m.group(3), None,
+        out.append((m.group(2), m.group(1), m.group(4), stock_label(m.group(3)),
                     old_by_url.get(html.unescape(m.group(1)))))
     return out
 
@@ -380,9 +407,11 @@ def parse_megapc_product(page, url):
         name = re.split(r"\s+-\s+MEGA PC\b", name)[0].strip()
         if not name or price is None:
             return None
-        avail = str(offers.get("availability", ""))
-        stock = "En stock" if avail.endswith("InStock") else \
-            "Rupture de stock" if avail.endswith("OutOfStock") else None
+        avail = str(offers.get("availability", "")).rsplit("/", 1)[-1]
+        stock = ("En arrivage" if avail in ("PreOrder", "BackOrder")
+                 else "Rupture de stock" if avail in ("OutOfStock", "SoldOut", "Discontinued")
+                 else "En stock" if avail in ("InStock", "LimitedAvailability")
+                 else None)
         # Embedded product JSON flags promos (enPromo) but publishes no
         # old price or dates; priceValidUntil is SEO boilerplate, ignored.
         promo = bool(re.search(r'"enPromo":true', page))
@@ -572,10 +601,15 @@ def curate(raw):
         name, cat = clean_name(r["name"]), r["category"]
         if BAD.search(name):
             continue
+        stock_raw = r.get("stock_raw")
+        if stock_raw != "En arrivage" and ARRIVAGE_RE.search(name):
+            stock_raw = "En arrivage"  # some stores put it in the title
         p = {"name": name, "price": r["price"], "store": r["store"], "url": r["url"],
              "category": cat,
-             "inStock": True if r.get("stock_raw") == "En stock"
-             else False if r.get("stock_raw") else None}
+             "inStock": True if stock_raw == "En stock"
+             else False if stock_raw else None}
+        if stock_raw == "En arrivage":
+            p["availability"] = "arrivage"  # excluded like out-of-stock
         if r.get("old_price") and r["old_price"] > r["price"]:
             p.update(oldPrice=r["old_price"], promo=True)
         elif r.get("promo_flag"):
@@ -765,6 +799,10 @@ def validate(products):
             return f"price outside {p['category']} bounds {lo}-{hi}: {p}"
         if p.get("inStock") not in (True, False, None):
             return f"bad inStock: {p}"
+        if p.get("availability") not in (None, "arrivage"):
+            return f"bad availability: {p}"
+        if p.get("availability") == "arrivage" and p.get("inStock") is not False:
+            return f"arrivage must be inStock=false: {p}"
         if not isinstance(p["modelKey"], str) or len(p["modelKey"]) > 200:
             return f"bad modelKey: {p}"
     return None

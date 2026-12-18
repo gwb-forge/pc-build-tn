@@ -62,8 +62,12 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
 
   The UI explains why the budget was split that way.
 - **Honest stock labels** — every part is labelled *confirmed in stock*,
-  *stock unknown*, or *out of stock (excluded)*. Out-of-stock listings are
-  excluded from the optimizer and from "cheapest listed". This matters:
+  *stock unknown*, *out of stock (excluded)*, or *en arrivage — not yet
+  available (excluded)*. Out-of-stock and en-arrivage / précommande /
+  backorder listings are excluded from the optimizer and from
+  "cheapest listed" (v3.3.1: arrivage used to fall through to
+  "stock unknown", which counted as available — a group commenter
+  caught it). This matters:
   stores list e.g. 16 GB DDR4 at 99 DT out of stock vs ~399 DT available.
   But most listings don't declare stock at all, so "cheapest listed" is the
   honest claim — confirm before buying.
@@ -76,7 +80,8 @@ discovery + each product page's JSON-LD offer, since its search/category
 pages are client-rendered). Every price, name, URL, and stock flag comes
 from a fetched page. Stock status is declared by Wiki and Mega PC (with a
 few listings carrying no stock markup); Spacenet/Tunisianet/SBS listings
-are "stock unknown". Specs (socket, RAM type, TDP, cores) and the
+are mostly "stock unknown", except stock text printed in the search
+block (e.g. "En arrivage") is now read and excluded. Specs (socket, RAM type, TDP, cores) and the
 performance index are derived from lookup tables in `scripts/scrape.py`
 keyed by model name — a CPU/GPU model that isn't in the table is skipped,
 never assigned invented specs. MyTek and Skymil (skymil-shop.com) are not

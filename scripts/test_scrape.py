@@ -117,4 +117,76 @@ try:
 except ValueError:
     check(True, "fetch refuses off-allowlist URL before requesting")
 
+# En arrivage / preorder / backorder: excluded like out-of-stock (v3.3.1)
+for txt, want in [("En arrivage", "En arrivage"), ("Précommande", "En arrivage"),
+                  ("sur commande", "En arrivage"), ("available-on-backorder", "En arrivage"),
+                  ("Rupture de stock", "Rupture de stock"), ("En stock", "En stock"),
+                  ("stock_availability", None), ("", None)]:
+    check(sc.stock_label(txt) == want, f"stock_label({txt!r}) == {want!r}")
+check(sc.stock_label("instock available-on-backorder") == "En arrivage",
+      "arrivage wins over WooCommerce instock class")
+
+# Tunisianet block with En arrivage before the price
+tun = ('<a href="https://www.tunisianet.com.tn/gpu/1-rtx.html" '
+       'title="Carte Graphique RTX 4060 8Go">x</a>'
+       '<span class="stock">En arrivage</span>'
+       '<span itemprop="price" class="price">1 149,000 DT</span>')
+items = sc.parse_prestashop(tun, "Tunisianet")
+check(len(items) == 1 and items[0][3] == "En arrivage",
+      f"tunisianet en arrivage captured ({items})")
+
+# Spacenet block: stock text between title and price
+space2 = ('<h2 class="product_name" ><a href="https://spacenet.tn/gpu/3-rtx.html">RTX</a></h2>'
+          '<div class="availability">En arrivage</div>'
+          '<div><span class="price">1 099,000 DT</span></div>')
+items = sc.parse_prestashop(space2, "Spacenet")
+check(len(items) == 1 and items[0][3] == "En arrivage",
+      f"spacenet en arrivage captured ({items})")
+
+# SBS block with précommande
+sbs = ('<div class="product-title"><a href="https://www.sbsinformatique.com/gpu-1">'
+       '<h6>Carte Graphique RTX 4060</h6></a></div>'
+       '<div>Précommande</div><span class="price">1 199,000 TND</span>')
+items = sc.parse_sbs(sbs)
+check(len(items) == 1 and items[0][3] == "En arrivage",
+      f"sbs precommande captured ({items})")
+
+# Wiki: backorder class + instock class together
+wiki2 = ('<li class="product instock available-on-backorder">'
+         '<a href="https://wiki.tn/gpu-y/"></a>'
+         '<h2 class="woocommerce-loop-product__title">Carte Graphique RTX 4060</h2>'
+         '<span class="price"><span class="woocommerce-Price-amount amount">'
+         '<bdi>1 149,00<span>TND</span></bdi></span></span></li>')
+items = sc.parse_wiki(wiki2)
+check(len(items) == 1 and items[0][3] == "En arrivage",
+      f"wiki backorder captured ({items})")
+
+# MegaPC JSON-LD schema availability variants
+def megapc(avail):
+    return ('<script type="application/ld+json">{"@type":"Product",'
+            '"name":"RTX 4060 - MEGA PC","offers":{"price":1149,'
+            f'"availability":"https://schema.org/{avail}",'
+            '"url":"https://megapc.tn/gpu-1"}}</script>')
+for avail, want in [("PreOrder", "En arrivage"), ("BackOrder", "En arrivage"),
+                    ("InStock", "En stock"), ("OutOfStock", "Rupture de stock"),
+                    ("SoldOut", "Rupture de stock")]:
+    got = sc.parse_megapc_product(megapc(avail), "https://megapc.tn/gpu-1")
+    check(got is not None and got[3] == want, f"megapc {avail} -> {want} ({got})")
+
+# Curation: arrivage -> inStock False + availability flag; title-only too
+raw = [{"name": "Carte Graphique MSI RTX 4060 Ventus 8Go", "price": 1149,
+        "store": "Wiki", "url": "https://wiki.tn/gpu-y/", "category": "gpu",
+        "stock_raw": "En arrivage"},
+       {"name": "Carte Graphique MSI RTX 4060 Ventus 8Go - En arrivage",
+        "price": 1149, "store": "Wiki", "url": "https://wiki.tn/gpu-z/",
+        "category": "gpu", "stock_raw": None}]
+cur = sc.curate(raw)
+check(len(cur) == 2 and all(p["inStock"] is False
+      and p.get("availability") == "arrivage" for p in cur),
+      f"curate marks arrivage unavailable ({cur})")
+check(sc.validate([dict(prod(), inStock=False, availability="arrivage")]) is None,
+      "validate accepts arrivage + inStock=false")
+check(sc.validate([dict(prod(), inStock=True, availability="arrivage")]) is not None,
+      "validate rejects arrivage + inStock=true")
+
 raise SystemExit(1 if fails else 0)
