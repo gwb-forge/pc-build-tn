@@ -1,6 +1,6 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
-  const VERSION = "v3.3.1";
+  const VERSION = "v3.3.2";
   const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"];
   // Delivery estimates (DT). Free-above thresholds verified on store pages
   // 2026-12-17: Tunisianet and Spacenet publish free delivery from 300 DT;

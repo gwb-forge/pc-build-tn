@@ -67,7 +67,10 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
   backorder listings are excluded from the optimizer and from
   "cheapest listed" (v3.3.1: arrivage used to fall through to
   "stock unknown", which counted as available — a group commenter
-  caught it). This matters:
+  caught it; v3.3.2: Wiki sometimes prints "En Arrivage" only as a
+  badge on the product page, not in search results — the same
+  commenter caught an RTX 4060 slipping through that way, so
+  unknown-stock Wiki listings now get a product-page badge check). This matters:
   stores list e.g. 16 GB DDR4 at 99 DT out of stock vs ~399 DT available.
   But most listings don't declare stock at all, so "cheapest listed" is the
   honest claim — confirm before buying.
@@ -81,7 +84,12 @@ pages are client-rendered). Every price, name, URL, and stock flag comes
 from a fetched page. Stock status is declared by Wiki and Mega PC (with a
 few listings carrying no stock markup); Spacenet/Tunisianet/SBS listings
 are mostly "stock unknown", except stock text printed in the search
-block (e.g. "En arrivage") is now read and excluded. Specs (socket, RAM type, TDP, cores) and the
+block (e.g. "En arrivage") is now read and excluded. Wiki listings whose
+search block declares no stock get one extra product-page fetch (capped
+at 40, allowlisted host, polite delay) to read the main product's
+availability badge — scoped before related products so another item's
+badge cannot leak in; if the page declares nothing, stock stays
+honestly unknown. Specs (socket, RAM type, TDP, cores) and the
 performance index are derived from lookup tables in `scripts/scrape.py`
 keyed by model name — a CPU/GPU model that isn't in the table is skipped,
 never assigned invented specs. MyTek and Skymil (skymil-shop.com) are not
@@ -96,7 +104,7 @@ so price history comes for free.
 The scraper (`scripts/scrape.py`, Python standard library only) is built to be
 safe unattended:
 
-- Polite + honest: `PCBuildTNBot/3.3 (+https://pc-build-tn.netlify.app/)`
+- Polite + honest: `PCBuildTNBot/3.3.2 (+https://pc-build-tn.netlify.app/)`
   user agent (all 5 stores answer it with HTTP 200, verified 2026-12-18),
   1 s between requests, timeouts, max 2 retries, capped response sizes
 - Per-store merge: a store's data is replaced only if that store scraped

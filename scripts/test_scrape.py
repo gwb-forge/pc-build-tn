@@ -189,4 +189,88 @@ check(sc.validate([dict(prod(), inStock=False, availability="arrivage")]) is Non
 check(sc.validate([dict(prod(), inStock=True, availability="arrivage")]) is not None,
       "validate rejects arrivage + inStock=true")
 
+# Wiki product-page stock badge (v3.3.2): search can omit "En Arrivage"
+def wiki_product(main, related=""):
+    return ('<html><head><meta property="product:availability" '
+            'content="instock"><script type="application/ld+json">'
+            '{"availability":"https://schema.org/InStock"}</script></head>'
+            '<body><div id="product-77" class="product type-product instock">'
+            '<div class="woocommerce-product-gallery"><img src="gpu.webp">'
+            f'{main}</div><div class="summary entry-summary">'
+            '<h1 class="product_title">Carte Graphique RTX 4060</h1>'
+            '<p class="price">1 149,00 TND</p></div></div>'
+            '<div class="woocommerce-tabs">Description</div>'
+            f'<section class="related products"><h2>Produits similaires</h2>'
+            f'{related}</section></body></html>')
+
+badge = '<span class="badge product-label">En Arrivage</span>'
+related_in = '<li class="product instock"><span class="badge">En stock</span></li>'
+related_arr = '<li class="product"><span class="badge">En arrivage</span></li>'
+check(sc.parse_wiki_product_stock(wiki_product(badge, related_in)) == "En arrivage",
+      "wiki product-page En Arrivage badge beats metadata/related En stock")
+check(sc.parse_wiki_product_stock(
+    wiki_product('<p class="stock in-stock">En stock</p>', related_arr)) == "En stock",
+      "related-product En arrivage does not leak into main product")
+check(sc.parse_wiki_product_stock(wiki_product("", related_arr)) is None,
+      "related-product badge alone leaves main stock unknown")
+for main, want in [('<span class="badge">Sur commande</span>', "En arrivage"),
+                   ('<p class="stock out-of-stock">Rupture de stock</p>',
+                    "Rupture de stock"),
+                   ('<p class="stock in-stock">En stock</p>', "En stock")]:
+    check(sc.parse_wiki_product_stock(wiki_product(main)) == want,
+          f"wiki product-page badge {want!r} parsed")
+check(sc.parse_wiki_product_stock("<html><body>En arrivage</body></html>") is None,
+      "wiki stock parser refuses pages with no main product area")
+
+# Enrichment: only unknown Wiki, allowlisted, capped, failure stays unknown
+wiki_pages = {
+    "https://wiki.tn/arrivage/": wiki_product(badge),
+    "https://wiki.tn/in/": wiki_product('<p class="stock in-stock">En stock</p>'),
+    "https://wiki.tn/out/": wiki_product(
+        '<p class="stock out-of-stock">Rupture de stock</p>'),
+}
+fetched_urls, sleeps = [], []
+def fake_fetch(url, store=None):
+    fetched_urls.append((url, store))
+    if url.endswith("/fail/"):
+        raise OSError("offline fixture")
+    return wiki_pages[url]
+enrich_products = [
+    prod(url="https://wiki.tn/arrivage/", inStock=None),
+    prod(url="https://wiki.tn/in/", inStock=None, category="cpu"),
+    prod(url="https://wiki.tn/out/", inStock=None, category="ram"),
+    prod(url="https://wiki.tn/fail/", inStock=None, category="ssd"),
+    prod(url="https://wiki.tn/known/", inStock=True, category="psu"),
+    prod(store="Spacenet", url="https://spacenet.tn/x.html",
+         inStock=None, category="case"),
+    prod(url="https://evil.tn/x", inStock=None, category="cooler"),
+]
+n_fetched = sc.enrich_wiki_stock(
+    enrich_products, fetch_page=fake_fetch,
+    sleep=lambda seconds: sleeps.append(seconds))
+check(n_fetched == 3 and len(fetched_urls) == 4
+      and all(store == "Wiki" for _, store in fetched_urls),
+      f"wiki enrichment fetches only unknown allowlisted Wiki pages ({fetched_urls})")
+check(enrich_products[0]["inStock"] is False
+      and enrich_products[0].get("availability") == "arrivage",
+      "wiki enrichment marks En Arrivage unavailable")
+check(enrich_products[1]["inStock"] is True
+      and enrich_products[2]["inStock"] is False
+      and "availability" not in enrich_products[2],
+      "wiki enrichment resolves En stock and Rupture")
+check(enrich_products[3]["inStock"] is None
+      and enrich_products[4]["inStock"] is True
+      and enrich_products[5]["inStock"] is None,
+      "wiki enrichment failure/known/other-store listings unchanged")
+check(sleeps == [sc.SLEEP_S] * 4, "wiki enrichment sleeps politely per fetch")
+cap_products = [prod(url=f"https://wiki.tn/p{i}/", inStock=None,
+                     category=sc.CATEGORIES[i % len(sc.CATEGORIES)],
+                     price=100 + i) for i in range(45)]
+cap_fetched = []
+sc.enrich_wiki_stock(
+    cap_products, cap=40,
+    fetch_page=lambda url, store=None: cap_fetched.append(url) or wiki_product(""),
+    sleep=lambda seconds: None)
+check(len(cap_fetched) == 40, f"wiki enrichment capped at 40 pages ({len(cap_fetched)})")
+
 raise SystemExit(1 if fails else 0)

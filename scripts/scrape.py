@@ -35,6 +35,11 @@ Safety rules for scheduled runs:
   values (2026-12-31 / 2027-...) are boilerplate, never used as deal ends.
   firstSeen/priceChangedAt are tracked across scrapes so a price drop
   can honestly say "since <date>" even with no published end date.
+- Wiki stock badges: Wiki search blocks sometimes omit a badge that is
+  printed only on the product page (e.g. "En Arrivage" over the image),
+  leaving stock unknown. Unknown-stock Wiki listings therefore get a
+  capped, polite product-page check scoped to the main product area
+  before related products, so another product's badge cannot leak in.
 """
 import datetime
 import gzip
@@ -53,7 +58,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-UA = "PCBuildTNBot/3.3 (+https://pc-build-tn.netlify.app/)"
+UA = "PCBuildTNBot/3.3.2 (+https://pc-build-tn.netlify.app/)"
 MAX_PAGE_BYTES = 3 * 1024 * 1024      # search/product pages (largest seen ~1.5MB)
 MAX_SITEMAP_BYTES = 10 * 1024 * 1024
 MAX_NAME_CHARS = 200
@@ -353,6 +358,94 @@ def parse_wiki(page):
         out.append((title.group(1), link.group(1), price.group(1), stock,
                     dele.group(1) if dele and ins else None))
     return out
+
+
+def _visible_text(fragment):
+    fragment = re.sub(r"<(script|style|noscript|template|svg)\b.*?</\1>",
+                      " ", fragment or "", flags=re.I | re.S)
+    fragment = re.sub(r"<br\b[^>]*>", " ", fragment, flags=re.I)
+    return re.sub(r"\s+", " ",
+                  html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
+
+
+def parse_wiki_product_stock(page):
+    """Stock label from a Wiki product page's main product area.
+
+    Wiki can print "En Arrivage" as a badge over the main product image
+    while its search block carries no stock class at all. Scope strictly
+    to the main product (gallery/summary/title/price) and cut before
+    related/upsell/cross-sell sections: those contain other products'
+    badges, which must never decide this listing's stock. Scripts and
+    metadata are ignored (Wiki's Open Graph availability can say
+    "instock" on an en-arrivage product).
+    """
+    page = html.unescape(page or "")
+    page = re.sub(r"<!--.*?-->", " ", page, flags=re.S)
+    page = re.sub(r"<(script|style|noscript|template|svg)\b.*?</\1>",
+                  " ", page, flags=re.I | re.S)
+
+    start = None
+    for pat in (
+            r"<(?:div|article|section)\b[^>]+(?:id=[\"']product-\d+[\"'][^>]*"
+            r"class=[\"'][^\"']*\bproduct\b|class=[\"'][^\"']*\bproduct\b"
+            r"[^\"']*\btype-product\b)",
+            r"<[^>]+class=[\"'][^\"']*\bwoocommerce-product-gallery\b"):
+        m = re.search(pat, page, re.I)
+        if m:
+            start = m.start() if start is None else min(start, m.start())
+    if start is None:
+        m = re.search(
+            r"<[^>]+class=[\"'][^\"']*(?:\bsummary\b[^\"']*\bentry-summary\b|"
+            r"\bproduct_title\b)", page, re.I)
+        if not m:
+            return None  # no identifiable main product: never guess
+        # The gallery/badge sits before the title/summary in WooCommerce.
+        start = max(0, m.start() - 40000)
+    scope = page[start:]
+
+    end = len(scope)
+    for pat in (
+            r"<[^>]+class=[\"'][^\"']*\brelated\b[^\"']*\bproducts\b",
+            r"<[^>]+class=[\"'][^\"']*\b(?:upsells|cross-sells|"
+            r"recently-viewed|woocommerce-tabs|site-footer)\b",
+            r"<[^>]+id=[\"']tab-description\b",
+            r"<footer\b",
+            r">\s*(?:produits similaires|produits apparent[ée]s|"
+            r"produits associ[ée]s|vous aimerez peut-[êe]tre|"
+            r"related products)\b"):
+        m = re.search(pat, scope, re.I)
+        if m:
+            end = min(end, m.start())
+    scope = scope[:end]
+
+    # Explicit badge/stock/availability elements first. Collecting them
+    # together lets stock_label apply its priority (arrivage beats the
+    # instock class WooCommerce also prints on backorder items).
+    explicit = []
+    for m in re.finditer(
+            r"<([a-z][\w-]*)\b([^>]*(?:class|id)=[\"'][^\"']*"
+            r"(?:^|[\s_-])(?:badge|stock|availability|arrivage|ribbon|label)"
+            r"(?:[\s_-]|[\"'])[^\"']*[\"'][^>]*)>(.*?)</\1>",
+            scope, re.I | re.S):
+        explicit.append(m.group(2) + " " + _visible_text(m.group(3)))
+    label = stock_label(" ".join(explicit))
+    if label:
+        return label
+
+    # Main product container classes: trust only unavailable states.
+    # A bare "instock" class is not proof here — Wiki prints it (and
+    # Open Graph instock) on the en-arrivage RTX 4060 that prompted
+    # this check; an explicit badge/stock text above is required to
+    # confirm availability.
+    for m in re.finditer(r"<(?:div|article|section)\b[^>]*"
+                         r"class=[\"']([^\"']*\bproduct\b[^\"']*)[\"']",
+                         scope, re.I):
+        label = stock_label(m.group(1))
+        if label and label != "En stock":
+            return label
+
+    # Visible-text fallback inside the scoped main product area only.
+    return stock_label(_visible_text(scope))
 
 
 def parse_sbs(page):
@@ -870,6 +963,58 @@ def atomic_write(path, text):
 PRESTASHOP_STORES = {"Spacenet", "Tunisianet", "SBS"}
 
 
+def enrich_wiki_stock(products, cap=40, fetch_page=None, sleep=None):
+    """Resolve unknown-stock Wiki listings from their product pages.
+
+    One allowlisted, polite fetch per distinct URL, capped. Candidates
+    are taken cheapest-first round-robin across categories so the cap
+    cannot spend itself on one category while a GPU badge goes unseen.
+    A failed fetch or undeclared badge leaves stock honestly unknown.
+    Returns the number of product pages successfully fetched.
+    """
+    fetch_page = fetch_page or fetch
+    sleep = sleep or time.sleep
+    by_url = {}
+    for p in products:
+        if p.get("store") == "Wiki" and p.get("inStock") is None \
+                and valid_product_url(p.get("url"), "Wiki"):
+            by_url.setdefault(p["url"], []).append(p)
+    by_cat = {}
+    for url, group in by_url.items():
+        by_cat.setdefault(group[0]["category"], []).append((url, group))
+    for items in by_cat.values():
+        items.sort(key=lambda item: min(p["price"] for p in item[1]))
+    ordered = []
+    while any(by_cat.values()):
+        for cat in CATEGORIES:
+            if by_cat.get(cat):
+                ordered.append(by_cat[cat].pop(0))
+
+    fetched = 0
+    for url, group in ordered[:cap]:
+        try:
+            page = fetch_page(url, store="Wiki")
+        except Exception:
+            sleep(SLEEP_S)
+            continue
+        fetched += 1
+        sleep(SLEEP_S)
+        label = parse_wiki_product_stock(page)
+        if not label:
+            continue
+        for p in group:
+            if label == "En arrivage":
+                p["inStock"] = False
+                p["availability"] = "arrivage"
+            elif label == "En stock":
+                p["inStock"] = True
+                p.pop("availability", None)
+            else:  # Rupture de stock
+                p["inStock"] = False
+                p.pop("availability", None)
+    return fetched
+
+
 def enrich_promo_dates(products, today, cap=40):
     """One product-page fetch per PrestaShop promo item for from/to dates."""
     fetched = 0
@@ -967,6 +1112,10 @@ def main():
     for p in merged:  # kept-old data predates name caps; sanitize it too
         p["name"] = clean_name(p["name"])
     stamp_history(merged, existing, today)
+    n_wiki_stock = enrich_wiki_stock(merged)
+    print(f"Wiki stock enrichment: fetched {n_wiki_stock} product pages; "
+          f"{sum(1 for p in merged if p['store'] == 'Wiki' and p.get('inStock') is None)} "
+          f"Wiki listings still stock-unknown")
     flag_suspicious(merged)
     n_susp = sum(1 for p in merged if p.get("suspicious"))
     if n_susp:
