@@ -6,8 +6,8 @@ name: Update prices
 # Schedule + manual dispatch only.
 on:
   schedule:
-    # Daily 05:00 UTC = 06:00 in Tunis (UTC+1, no DST)
-    - cron: "0 5 * * *"
+    # Daily 04:37 UTC = 05:37 in Tunis (UTC+1, no DST)
+    - cron: "37 4 * * *"
   workflow_dispatch: {}
 
 # No permissions by default; the single job below grants itself the
