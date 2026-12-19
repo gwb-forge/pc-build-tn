@@ -70,4 +70,7 @@ jobs:
           git commit -m "Update prices $(date -u +%F)"
           # persist-credentials is off, so push with the token explicitly.
           # HEAD:main because checkout leaves a detached HEAD.
+          # Rebase onto latest main in case a commit landed during the scrape.
+          git fetch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" main
+          git rebase FETCH_HEAD
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
