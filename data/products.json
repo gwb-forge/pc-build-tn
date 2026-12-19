@@ -1212,21 +1212,6 @@
    "id": "p71"
   },
   {
-   "name": "Carte Graphique Gigabyte GeForce RTX 3050 Eagle OC 6G",
-   "price": 699.0,
-   "store": "Wiki",
-   "url": "https://wiki.tn/carte-graphique-gigabyte-geforce-rtx-3050-eagle-oc-6g-2/",
-   "category": "gpu",
-   "inStock": false,
-   "oldPrice": 749.0,
-   "promo": true,
-   "modelKey": "rtx3050-6gb",
-   "tdp": 70,
-   "perf": 34,
-   "firstSeen": "2026-12-18",
-   "id": "p72"
-  },
-  {
    "name": "Carte Graphique MSI RTX 3050 VENTUS 2X XS 8G OC",
    "price": 849.0,
    "store": "Wiki",
@@ -1237,7 +1222,7 @@
    "tdp": 130,
    "perf": 42,
    "firstSeen": "2026-12-17",
-   "id": "p73"
+   "id": "p72"
   },
   {
    "name": "Carte Graphique ZOTAC GAMING GeForce GTX 1660 SUPER Twin Fan",
@@ -1250,7 +1235,33 @@
    "tdp": 125,
    "perf": 40,
    "firstSeen": "2026-12-17",
+   "id": "p73"
+  },
+  {
+   "name": "MSI GeForce RTX 5050 SHADOW 2X OC – Carte Graphique 8Go GDDR6",
+   "price": 979.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/msi-geforce-rtx-5050-shadow-2x-oc-carte-graphique-8go-gddr6/",
+   "category": "gpu",
+   "inStock": false,
+   "modelKey": "rtx5050",
+   "tdp": 130,
+   "perf": 62,
+   "firstSeen": "2026-12-19",
    "id": "p74"
+  },
+  {
+   "name": "Carte Graphique Zotac Gaming GeForce RTX 3060 Twin Edge 12G",
+   "price": 989.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/carte-graphique-zotac-rtx-3060-twin-edge-12gb-oc-2/",
+   "category": "gpu",
+   "inStock": false,
+   "modelKey": "rtx3060",
+   "tdp": 170,
+   "perf": 55,
+   "firstSeen": "2026-12-19",
+   "id": "p75"
   },
   {
    "name": "Carte Graphique Gaming MSI GeForce RTX 3050 Ventus 2X E 6Go OC",
@@ -1263,7 +1274,7 @@
    "tdp": 70,
    "perf": 34,
    "firstSeen": "2026-12-17",
-   "id": "p75"
+   "id": "p76"
   },
   {
    "name": "Carte Graphique Inno3D GeForce RTX 3050 8Go GDDR6 Twin X2",
@@ -1276,7 +1287,7 @@
    "tdp": 130,
    "perf": 42,
    "firstSeen": "2026-12-17",
-   "id": "p76"
+   "id": "p77"
   },
   {
    "name": "Carte Graphique MSI RTX 4060 Ventus 2X Black 8G OC",
@@ -1290,7 +1301,7 @@
    "perf": 70,
    "firstSeen": "2026-12-17",
    "availability": "arrivage",
-   "id": "p77"
+   "id": "p78"
   },
   {
    "name": "Carte graphique Gigabyte GeForce RTX 3050 WINDFORCE OC V2 / 6 Go GDDR6",
@@ -1303,32 +1314,19 @@
    "tdp": 70,
    "perf": 34,
    "firstSeen": "2026-12-17",
-   "id": "p78"
-  },
-  {
-   "name": "Carte Graphique Gigabyte GeForce RTX 4060 WINDFORCE OC 8G",
-   "price": 1229.0,
-   "store": "Wiki",
-   "url": "https://wiki.tn/carte-graphique-gigabyte-geforce-rtx-4060-windforce-oc-8g/",
-   "category": "gpu",
-   "inStock": false,
-   "modelKey": "rtx4060",
-   "tdp": 115,
-   "perf": 70,
-   "firstSeen": "2026-12-17",
    "id": "p79"
   },
   {
-   "name": "Carte graphique MSI NVIDIA GeForce RTX 3050 VENTUS 2X E OC / 6 Go GDDR6",
-   "price": 1249.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/96361-carte-graphique-msi-nvidia-geforce-rtx-3050-ventus-2x-e-oc-6-go-gddr6.html",
+   "name": "Carte Graphique - PNY GeForce RTX 5050 8Go Dual Fan",
+   "price": 1199.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-pny-geforce-rtx-5050-8go-dual-fan-tunisie",
    "category": "gpu",
    "inStock": null,
-   "modelKey": "rtx3050-6gb",
-   "tdp": 70,
-   "perf": 34,
-   "firstSeen": "2026-12-17",
+   "modelKey": "rtx5050",
+   "tdp": 130,
+   "perf": 62,
+   "firstSeen": "2026-12-19",
    "id": "p80"
   },
   {
@@ -1363,6 +1361,58 @@
    "id": "p82"
   },
   {
+   "name": "Carte graphique Gigabyte GeForce RTX 5050 WINDFORCE OC / 8 Go GDDR6",
+   "price": 1669.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/90806-carte-graphique-gigabyte-geforce-rtx-5050-windforce-oc-8-go-gddr6.html",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5050",
+   "tdp": 130,
+   "perf": 62,
+   "firstSeen": "2026-12-19",
+   "id": "p83"
+  },
+  {
+   "name": "Carte graphique PNY GeForce RTX 5060 / 8 Go GDDR7",
+   "price": 1799.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/90766-carte-graphique-pny-geforce-rtx-5060-8-go-gddr7.html",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5060",
+   "tdp": 145,
+   "perf": 78,
+   "firstSeen": "2026-12-19",
+   "id": "p84"
+  },
+  {
+   "name": "ZOTAC Twin Edge – Carte Graphique Gaming Geforce RTX 5060 Ti 16G GDDR7",
+   "price": 1839.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/zotac-twin-edge-carte-graphique-gaming-geforce-rtx-5060-ti-16g-gddr7/",
+   "category": "gpu",
+   "inStock": false,
+   "modelKey": "rtx5060ti",
+   "tdp": 180,
+   "perf": 84,
+   "firstSeen": "2026-12-19",
+   "id": "p85"
+  },
+  {
+   "name": "Carte Graphique -PNY GeForce RTX 3060 OC Dual Fan",
+   "price": 1999.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-pny-geforce-rtx-3060-oc-dual-fan-tunisie",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx3060",
+   "tdp": 170,
+   "perf": 55,
+   "firstSeen": "2026-12-19",
+   "id": "p86"
+  },
+  {
    "name": "GIGABYTE GeForce RTX 5060 Ti AERO OC 8G | 8 Go GDDR7 | PCIe 5.0 | DisplayPort 2.1b | HDMI 2.1b",
    "price": 2099.0,
    "store": "MegaPC",
@@ -1373,7 +1423,22 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-17",
-   "id": "p83"
+   "id": "p87"
+  },
+  {
+   "name": "Carte Graphique Gigabyte RTX 4070 Windforce OC 12Go",
+   "price": 2139.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/carte-graphique-gigabyte-rtx-4070-windforce-oc-12go-2/",
+   "category": "gpu",
+   "inStock": false,
+   "oldPrice": 2499.0,
+   "promo": true,
+   "modelKey": "rtx4070",
+   "tdp": 200,
+   "perf": 90,
+   "firstSeen": "2026-12-19",
+   "id": "p88"
   },
   {
    "name": "Carte Graphique - ASUS ProArt RTX 4060 Ti OC Edition 16GB GDDR6",
@@ -1386,33 +1451,72 @@
    "tdp": 165,
    "perf": 76,
    "firstSeen": "2026-12-17",
-   "id": "p84"
+   "id": "p89"
   },
   {
-   "name": "Pc Game Station 501 Ultra 5 32Go 1To RTX 5060 8Go",
-   "price": 4689.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/ordinateur-de-bureau-gamer-tunisie/101179-pc-game-station-501-ultra-5-32go-1to-rtx-5060-8go.html",
+   "name": "Carte graphique MSI GeForce RTX 5060 Ti VENTUS 2X OC PLUS / 8 Go GDDR7",
+   "price": 2199.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/85532-carte-graphique-msi-geforce-rtx-5060-ti-ventus-2x-oc-plus-8-go-gddr7.html",
    "category": "gpu",
    "inStock": null,
-   "modelKey": "rtx5060",
-   "tdp": 145,
-   "perf": 78,
-   "firstSeen": "2026-12-17",
-   "id": "p85"
+   "modelKey": "rtx5060ti",
+   "tdp": 180,
+   "perf": 84,
+   "firstSeen": "2026-12-19",
+   "id": "p90"
   },
   {
-   "name": "Pc Game Station 501 Ultra 5 64Go 1To RTX 5060 8Go",
-   "price": 5559.0,
+   "name": "Carte Graphique MSI GeForce RTX 4070 SUPER 12G VENTUS 2X OC",
+   "price": 2400.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/carte-graphique-msi-geforce-rtx-4070-super-12g-ventus-2x-oc/",
+   "category": "gpu",
+   "inStock": false,
+   "modelKey": "rtx4070s",
+   "tdp": 220,
+   "perf": 95,
+   "firstSeen": "2026-12-19",
+   "id": "p91"
+  },
+  {
+   "name": "Carte Graphique PNY GeForce RTX 5060 Ti 16Go Dual Fan",
+   "price": 2899.0,
    "store": "Spacenet",
-   "url": "https://spacenet.tn/ordinateur-de-bureau-gamer-tunisie/101184-pc-game-station-501-ultra-5-64go-1to-rtx-5060-8go.html",
+   "url": "https://spacenet.tn/carte-graphique/105086-carte-graphique-pny-geforce-rtx-5060-ti-16go-dual-fan.html",
    "category": "gpu",
    "inStock": null,
-   "modelKey": "rtx5060",
-   "tdp": 145,
-   "perf": 78,
-   "firstSeen": "2026-12-17",
-   "id": "p86"
+   "modelKey": "rtx5060ti",
+   "tdp": 180,
+   "perf": 84,
+   "firstSeen": "2026-12-19",
+   "id": "p92"
+  },
+  {
+   "name": "Carte Graphique Gaming MSI GeForce RTX 5070 12Go GDDR7 Ventus 2X OC",
+   "price": 3379.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/cartes-graphiques/91465-carte-graphique-gaming-msi-geforce-rtx-5070-12go-gddr7-ventus-2x-oc.html",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5070",
+   "tdp": 250,
+   "perf": 94,
+   "firstSeen": "2026-12-19",
+   "id": "p93"
+  },
+  {
+   "name": "Carte Graphique - ZOTAC GAMING GeForce RTX 5070 Ti SOLID SFF",
+   "price": 3499.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-zotac-gaming-geforce-rtx-5070-ti-solid-sff-tunisie",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5070ti",
+   "tdp": 300,
+   "perf": 96,
+   "firstSeen": "2026-12-19",
+   "id": "p94"
   },
   {
    "name": "MSI SPATIUM M371 – Disque SSD Interne 1To NVMe M.2",
@@ -1425,7 +1529,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p87"
+   "id": "p95"
   },
   {
    "name": "Disque Dur Interne Patriot P300 1To SSD M.2 2280",
@@ -1438,7 +1542,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p88"
+   "id": "p96"
   },
   {
    "name": "Apacer SSD AS2280P4 – Disque Dur Interne 512Go Nvme",
@@ -1451,7 +1555,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p89"
+   "id": "p97"
   },
   {
    "name": "Disque Dur SSD Interne OCPC MFL-200 512Go M.2 NVMe Noir",
@@ -1464,7 +1568,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p90"
+   "id": "p98"
   },
   {
    "name": "Disque Dur Interne SSD Verbatim Vi3000 512Go NVMe M.2 2280",
@@ -1480,7 +1584,7 @@
    "perf": 50,
    "firstSeen": "2026-12-17",
    "promoStart": "2026-11-23",
-   "id": "p91"
+   "id": "p99"
   },
   {
    "name": "Disque Dur SSD Interne Simorchip 320 Pro 512Go PCIe Gen 3x4 NVMe",
@@ -1493,7 +1597,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p92"
+   "id": "p100"
   },
   {
    "name": "Disque Dur SSD Interne GIGABYTE NVME 512Go RW(1900/1200)",
@@ -1506,7 +1610,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p93"
+   "id": "p101"
   },
   {
    "name": "DISQUE DUR INTERNE OCPC MFL-200 512GO SSD M.2 PCIE GEN3 X4 M.2",
@@ -1519,7 +1623,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p94"
+   "id": "p102"
   },
   {
    "name": "DISQUE DUR INTERNE TWINMOS ALPHAPRO NVME 512GO SSD M.2 PCIE",
@@ -1532,7 +1636,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p95"
+   "id": "p103"
   },
   {
    "name": "NVMe RIDATA E801 PCIe M.2 SSD 512GB – Stockage Ultra-Rapide pour PC, Gaming et Stations de Travail | Stock Limité NVMe RIDATA Tunisie Best Seller SSD 512GB Tunisie SSD Pour Montage Vidéo 4K Tunisie SS",
@@ -1545,7 +1649,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p96"
+   "id": "p104"
   },
   {
    "name": "WD Green SN3000 Gen4 NVMe SSD 500GB – 5000MB/s – Disque SSD M.2 Meilleur Prix Tunisie 2025",
@@ -1558,7 +1662,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p97"
+   "id": "p105"
   },
   {
    "name": "WD Green SN3000 Gen4 NVMe SSD 1tB – Disque SSD M.2 Meilleur Prix Tunisie 2025",
@@ -1571,7 +1675,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p98"
+   "id": "p106"
   },
   {
    "name": "Disque Dur SSD TwinMOS AlphaPro 1To NVMe PCIe M.2",
@@ -1584,7 +1688,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p99"
+   "id": "p107"
   },
   {
    "name": "DISQUE DUR INTERNE NVME M.2 SSD LEXAR NM610PRO 1TB",
@@ -1597,7 +1701,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p100"
+   "id": "p108"
   },
   {
    "name": "Disque Dur Interne SSD PNY CS2241 / 1To / M.2 NVMe PCIe Gen4 x4",
@@ -1610,7 +1714,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p101"
+   "id": "p109"
   },
   {
    "name": "Disque Dur SSD Interne Goodram PX600 1 To NVMe M.2",
@@ -1623,7 +1727,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p102"
+   "id": "p110"
   },
   {
    "name": "Disque Dur SSD Adata Legend 710 1To PCIe GEN3 X4 M.2",
@@ -1639,7 +1743,7 @@
    "perf": 70,
    "firstSeen": "2026-12-17",
    "promoStart": "2026-09-17",
-   "id": "p103"
+   "id": "p111"
   },
   {
    "name": "PNY CS3040 1TB SSD M.2 NVMe PCIe Gen4 x4 – 5600 MB/s – 4300 MB/s – SSD Gaming Haute Performance",
@@ -1652,7 +1756,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p104"
+   "id": "p112"
   },
   {
    "name": "DISQUE SSD CORSAIR 1To M.2 NVMe Gen4",
@@ -1665,7 +1769,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p105"
+   "id": "p113"
   },
   {
    "name": "Disque Dur Interne WESTERN DIGITAL SN7100 1To SSD M.2 NVME R7250-W6900",
@@ -1678,7 +1782,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-18",
-   "id": "p106"
+   "id": "p114"
   },
   {
    "name": "PNY CS3140 1TB SSD M.2 NVMe PCIe Gen4 x4 avec Dissipateur Thermique – 7500 MB/s – 5650 MB/s",
@@ -1691,7 +1795,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-18",
-   "id": "p107"
+   "id": "p115"
   },
   {
    "name": "Disque Dur Interne MSI SPATIUM M470 1To SSD PCIe 4.0 NVMe M.2",
@@ -1704,7 +1808,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-18",
-   "id": "p108"
+   "id": "p116"
   },
   {
    "name": "Disque Samsung Interne NVME M.2 SSD SAMSUNG 990 PRO EVO 1TB",
@@ -1717,7 +1821,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-18",
-   "id": "p109"
+   "id": "p117"
   },
   {
    "name": "WD Blue SN5000 NVMe SSD 4 TB | 5000MB/s | PCIe Gen4 M.2 – Disque SSD Rapide & Fiable Meilleur Prix Tunisie 2025 | MEGA PC | GIGA TECH",
@@ -1730,7 +1834,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-18",
-   "id": "p110"
+   "id": "p118"
   },
   {
    "name": "ALIMENTATION - OCPC WH550 550W - 80 Plus WHITE",
@@ -1743,7 +1847,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p111"
+   "id": "p119"
   },
   {
    "name": "Boîte d'alimentation HYBROK PSU550WB / 550 Watts / 80 PLUS BRONZE",
@@ -1756,7 +1860,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p112"
+   "id": "p120"
   },
   {
    "name": "Boîte d'alimentation MSI MAG A550BNL 80 PLUS Bronze / 550 Watts / Noir",
@@ -1769,7 +1873,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p113"
+   "id": "p121"
   },
   {
    "name": "Boîte d'alimentation MSI MAG A550BNL 80 PLUS Bronze / 550 Watts",
@@ -1782,7 +1886,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p114"
+   "id": "p122"
   },
   {
    "name": "Bloc d'Alimentation OCPC OCPSBZ550 550W Noir",
@@ -1795,7 +1899,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p115"
+   "id": "p123"
   },
   {
    "name": "ALIMENTATION - OCPC BZ550 550W - 80 Plus Bronze",
@@ -1808,7 +1912,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p116"
+   "id": "p124"
   },
   {
    "name": "Bloc D'Alimentation Gamer MSI MAG A650BNL ATX 650W 80 Plus Bronze Noir",
@@ -1821,7 +1925,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p117"
+   "id": "p125"
   },
   {
    "name": "MAG A550BNL – Alimentation MSI 550W 80+ Bronze",
@@ -1834,7 +1938,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p118"
+   "id": "p126"
   },
   {
    "name": "DeepCool PL550D 550W ATX 3.1 – 80 PLUS Bronze, DC-to-DC, Protections Complètes, Ventilateur 120mm HYB Silencieux | DC to DC PSU 120mm HYB Fan Hydro Bearing Power Supply Alimentation PC Stable Protecti",
@@ -1847,7 +1951,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p119"
+   "id": "p127"
   },
   {
    "name": "Alimentation Aerocool LUX 550W 80 Plus Bronze RGB",
@@ -1860,7 +1964,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p120"
+   "id": "p128"
   },
   {
    "name": "Boîte d'alimentation MSI MAG A650BNL / ATX / 80 PLUS Bronze / 650 Watts / Noir",
@@ -1873,7 +1977,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p121"
+   "id": "p129"
   },
   {
    "name": "Boite d'alimentation MSI MAG MSI MAG A650BN / ATX / 80 PLUS Bronze / 650 Watts / Noir",
@@ -1886,7 +1990,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p122"
+   "id": "p130"
   },
   {
    "name": "Boîte d'Alimentation DeepCool GamerStorm PF750X / 80+ Bronze / 750 Watts / Noir",
@@ -1899,7 +2003,7 @@
    "wattage": 750,
    "perf": 75,
    "firstSeen": "2026-12-17",
-   "id": "p123"
+   "id": "p131"
   },
   {
    "name": "ALIMENTATION - OCPC BZ650 650W - 80 Plus Bronze",
@@ -1912,7 +2016,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p124"
+   "id": "p132"
   },
   {
    "name": "Bloc d'Alimentation OCPC OCPSBZ650 650W Noir",
@@ -1925,7 +2029,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p125"
+   "id": "p133"
   },
   {
    "name": "ALIMENTATION COOLER MASTER MWE Bronze 650W V3 230V",
@@ -1938,7 +2042,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p126"
+   "id": "p134"
   },
   {
    "name": "ALIMENTATION - COOLER MASTER G GOLD 550W V2 FULL RANGE",
@@ -1951,7 +2055,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
-   "id": "p127"
+   "id": "p135"
   },
   {
    "name": "MSI MAG A650GL – Alimentation 650W 80 Plus Gold",
@@ -1964,7 +2068,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-18",
-   "id": "p128"
+   "id": "p136"
   },
   {
    "name": "GIGABYTE UD850GM PG5 V2 ICE 850W 80+ Gold – Alimentation ATX 3.1 PCIe 5.0 pour PC Gaming & RTX 40/50 | GIGABYTE UD850GM PG5 V2 ICE Alimentation 850W Gold PSU 850W ATX 3.1 Alimentation PCIe 5.0 12VHPWR",
@@ -1977,7 +2081,7 @@
    "wattage": 850,
    "perf": 80,
    "firstSeen": "2026-12-17",
-   "id": "p129"
+   "id": "p137"
   },
   {
    "name": "Alimentation SEASONIC TX 550W 80+ GOLD FOCUS PLUS Modulaire",
@@ -1990,7 +2094,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
-   "id": "p130"
+   "id": "p138"
   },
   {
    "name": "Bloc d’Alimentation INCA IPS-1050XN 1050W – 80+ Platinum, Ventilateur 120mm Silencieux, Double Ligne +12V ⚡🖤 | MEGA PC | GIGA TECH",
@@ -2003,7 +2107,7 @@
    "wattage": 1050,
    "perf": 80,
    "firstSeen": "2026-12-17",
-   "id": "p131"
+   "id": "p139"
   },
   {
    "name": "Bloc d’Alimentation INCA IPS-1250XN 1250W 80+ Platinum – Alim Haute Puissance, Rendement Maximal & Silence Absolu | MEGA PC | GIGA TECH",
@@ -2016,7 +2120,7 @@
    "wattage": 1250,
    "perf": 80,
    "firstSeen": "2026-12-17",
-   "id": "p132"
+   "id": "p140"
   },
   {
    "name": "ROG Thor 1200W Platinum III ⚡ Alimentation Gaming ATX 3.1 Ultra Puissante | 80+ Platinum, PCIe 5.1, RGB Aura Sync & Écran OLED | Meilleur Prix ROG Thor 1200W Tunisie, Promo Alimentation Gaming Haut de",
@@ -2029,7 +2133,7 @@
    "wattage": 1200,
    "perf": 80,
    "firstSeen": "2026-12-18",
-   "id": "p133"
+   "id": "p141"
   },
   {
    "name": "ROG Thor 1200W Platinum III ⚡ Alimentation Gaming ATX 3.1 Ultra Puissante | 80+ Platinum, PCIe 5.1, RGB Aura Sync & Écran OLED | Meilleur Prix ROG Thor 1200W Tunisie, Promo Alimentation Gaming Haut de",
@@ -2042,7 +2146,7 @@
    "wattage": 1200,
    "perf": 80,
    "firstSeen": "2026-12-18",
-   "id": "p134"
+   "id": "p142"
   },
   {
    "name": "Boîtier Gaming MSI MAG SHIELD M301 / Micro-tour / Noir",
@@ -2057,7 +2161,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p135"
+   "id": "p143"
   },
   {
    "name": "Boitier Gamer Redragon Rinos GC-590 black M-ATX 2Fan RGB",
@@ -2072,7 +2176,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p136"
+   "id": "p144"
   },
   {
    "name": "Boitier Redragon Paktis2 GC-540 black M-ATX 3Fan RGB",
@@ -2091,7 +2195,7 @@
    "firstSeen": "2026-12-17",
    "priceChangedAt": "2026-12-18",
    "prevPrice": 120.0,
-   "id": "p137"
+   "id": "p145"
   },
   {
    "name": "Boitier Gamer Xigmatek Nyx 3F Mini Tour ARGB",
@@ -2106,7 +2210,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p138"
+   "id": "p146"
   },
   {
    "name": "Boîtier Gaming MSI MAG FORGE M100A / Micro ATX / Noir",
@@ -2121,7 +2225,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p139"
+   "id": "p147"
   },
   {
    "name": "Boîtier Gaming Spirit of Gamer Rebel XT Dark / ATX / 4X 120MM / ARGB / Noir",
@@ -2137,7 +2241,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p140"
+   "id": "p148"
   },
   {
    "name": "Boîtier Gaming Spirit of Gamer REBEL XT ARTIC / ATX / 4X 120MM / ARGB / White",
@@ -2153,7 +2257,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p141"
+   "id": "p149"
   },
   {
    "name": "Boîtier Gamer REDRAGON PAKTIS 3 GC-620 ATX / 3 FAN ARGB / Noir",
@@ -2169,7 +2273,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p142"
+   "id": "p150"
   },
   {
    "name": "Boitier Gamer REDRAGON PAGOS 1 GC-570 Noir 3Fan RGB",
@@ -2182,7 +2286,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p143"
+   "id": "p151"
   },
   {
    "name": "Boitier Gamer MSI MAG Force M100A Noir 4 Fan ARGB",
@@ -2195,7 +2299,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p144"
+   "id": "p152"
   },
   {
    "name": "Spirit Of Gamer Boitier Clone 3 Artic ARGB Blanc",
@@ -2208,7 +2312,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p145"
+   "id": "p153"
   },
   {
    "name": "Boitier Gamer REDRAGON PAGOS 2 GC-580 Blanc 3Fan RGB",
@@ -2221,7 +2325,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p146"
+   "id": "p154"
   },
   {
    "name": "Boîtier PC Raidmax Infinita i802 | RGB Statique | Verre Trempé | ATX | Noir | MEGA PC | GIGA TECH | TUNISIE",
@@ -2237,7 +2341,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p147"
+   "id": "p155"
   },
   {
    "name": "BOITIER GAMER SOG Infinity Artic ARGB / Blanc",
@@ -2250,7 +2354,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p148"
+   "id": "p156"
   },
   {
    "name": "Spirit Of Gamer Boitier Infinity Arc ARGB Blanc",
@@ -2263,7 +2367,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p149"
+   "id": "p157"
   },
   {
    "name": "Boitier Gamer Abkoncore H250X - Noir",
@@ -2276,7 +2380,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p150"
+   "id": "p158"
   },
   {
    "name": "Boîtier Gamer Midi Tour AQIRYS-CANOPUS ARGB / Blanc",
@@ -2289,7 +2393,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-18",
-   "id": "p151"
+   "id": "p159"
   },
   {
    "name": "Boîtier PC Aerocool Designer V2 Mid Tower Noir – Meilleur Prix Tunisie, Compact & Performant | MEGA PC | GIGA TECH",
@@ -2305,7 +2409,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-18",
-   "id": "p152"
+   "id": "p160"
   },
   {
    "name": "BOITIER GAMING CLONE V ARGB ADRESSABLE ATX LED",
@@ -2321,7 +2425,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-18",
-   "id": "p153"
+   "id": "p161"
   },
   {
    "name": "BOITIER GAMER COOLER MASTER Elite 681 BLACK",
@@ -2334,7 +2438,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-18",
-   "id": "p154"
+   "id": "p162"
   },
   {
    "name": "BOITIER GAMER COOLER MASTER MASTERBOX TD500 MESH V2 WHITE",
@@ -2347,7 +2451,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-18",
-   "id": "p155"
+   "id": "p163"
   },
   {
    "name": "Boitier Gaming Spirit of Gamer 8505RA ATX Noir",
@@ -2363,7 +2467,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-18",
-   "id": "p156"
+   "id": "p164"
   },
   {
    "name": "Boîtier CoolerMaster MasterBox NR400",
@@ -2378,7 +2482,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-18",
-   "id": "p157"
+   "id": "p165"
   },
   {
    "name": "MSI MPG VELOX 100R Boitier Gamer ATX Blanc 4Fan ARGB",
@@ -2394,7 +2498,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-18",
-   "id": "p158"
+   "id": "p166"
   },
   {
    "name": "Refroidisseur Processeur DeepCool AG200 Noir",
@@ -2408,7 +2512,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p159"
+   "id": "p167"
   },
   {
    "name": "Refroidisseur Processeur Cooler Master I70C",
@@ -2422,7 +2526,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p160"
+   "id": "p168"
   },
   {
    "name": "Refroidisseur Processeur Cooler Master Hyper 212 Spectrum V3",
@@ -2436,7 +2540,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p161"
+   "id": "p169"
   },
   {
    "name": "Ventilateur de processeur Cooler Master HYPER H412R / Noir",
@@ -2450,7 +2554,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p162"
+   "id": "p170"
   },
   {
    "name": "Refroidisseur De Processeur MSI MAG COREFROZR AA13 / 120 mm / ARGB / LGA1851 / AM5 / Noir",
@@ -2466,7 +2570,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p163"
+   "id": "p171"
   },
   {
    "name": "Cooler Master Hyper 212 Spectrum V3 Refroidisseur de processeur ARGB",
@@ -2480,7 +2584,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p164"
+   "id": "p172"
   },
   {
    "name": "Refroidisseur De Processeur MSI MAG Corefrozr AA13 Blanc",
@@ -2494,7 +2598,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p165"
+   "id": "p173"
   },
   {
    "name": "Refroidisseure de processeur RAIMAX AC1024 / Blanc",
@@ -2508,7 +2612,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p166"
+   "id": "p174"
   },
   {
    "name": "Refroidisseur De Processeur MSI MAG COREFROZR AA13 / 120 mm / ARGB / LGA1851 / AM5 / White",
@@ -2524,7 +2628,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p167"
+   "id": "p175"
   },
   {
    "name": "Refroidisseur De Processeur MSI MAG Corefrozr AA13 Noir",
@@ -2538,7 +2642,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p168"
+   "id": "p176"
   },
   {
    "name": "Refroidisseur Processeur Cooler Master Hyper 411 Nano",
@@ -2552,7 +2656,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p169"
+   "id": "p177"
   },
   {
    "name": "Refroidisseur d'air pour processeur DeepCool GAMMAXX GTE V2 / LGA1851-AM5 / Noir",
@@ -2568,7 +2672,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p170"
+   "id": "p178"
   },
   {
    "name": "Refroidisseur Processeur Redragon Arctic CC-1014 Noir",
@@ -2582,7 +2686,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p171"
+   "id": "p179"
   },
   {
    "name": "Refroidisseur de processeur Thermalright Assassin X 120 Refined SE ARGB / Blanc",
@@ -2596,7 +2700,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p172"
+   "id": "p180"
   },
   {
    "name": "Refroidisseur Processeur COOLER MASTER Hyper 212 3DHP Black Edition",
@@ -2610,7 +2714,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p173"
+   "id": "p181"
   },
   {
    "name": "Refroidisseur De Processeur COOLER MASTER Hyper 212 3DHP / LGA1851 / AM5 / ARGB / Noir",
@@ -2626,7 +2730,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p174"
+   "id": "p182"
   },
   {
    "name": "Refroidisseur Processeur Redragon CC-1013 ARGB Noir",
@@ -2640,7 +2744,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p175"
+   "id": "p183"
   },
   {
    "name": "Refroidisseur d'air pour processeur DeepCool AK400 DIGITAL SE / Noir",
@@ -2654,7 +2758,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-18",
-   "id": "p176"
+   "id": "p184"
   },
   {
    "name": "Refroidisseur de Processeur Raidmax AM1204W ARGB | Ventilateur 120mm | Heatpipe | RGB | PWM | MEGA PC | GIGA TECH | TUNISIE",
@@ -2668,7 +2772,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-18",
-   "id": "p177"
+   "id": "p185"
   },
   {
    "name": "Refroidisseur De Processeur Arctic Freezer 36 / LGA1851-LGA1700 / AM5-AM4 / Noir",
@@ -2686,7 +2790,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p178"
+   "id": "p186"
   },
   {
    "name": "Refroidisseur Aqirys 120 AIO LGA1700 ARGB Noir",
@@ -2702,7 +2806,7 @@
    ],
    "coolerType": "liquid",
    "firstSeen": "2026-12-17",
-   "id": "p179"
+   "id": "p187"
   },
   {
    "name": "Refroidisseur De Processeur Arctic Freezer 36 Co / LGA1700-LGA1851 / AM5-AM4 / Noir",
@@ -2720,7 +2824,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p180"
+   "id": "p188"
   },
   {
    "name": "REDRAGON 360 CCW-3013 Watercooling ARGB Noir",
@@ -2734,7 +2838,7 @@
    "sockets": [],
    "coolerType": "liquid",
    "firstSeen": "2026-12-18",
-   "id": "p181"
+   "id": "p189"
   },
   {
    "name": "REDRAGON CCW-1019 Watercooling ARGB Noir",
@@ -2748,7 +2852,397 @@
    "sockets": [],
    "coolerType": "liquid",
    "firstSeen": "2026-12-18",
-   "id": "p182"
+   "id": "p190"
+  },
+  {
+   "name": "Ecran Gamer - REDRAGON THUGGA II 21.5\" 120Hz VA LED FHD",
+   "price": 209.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-redragon-thugga-ii-215-120hz-va-led-fhd-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-redragon-thugga-ii-21-5-120hz-va-led-fhd",
+   "perf": 45,
+   "sizeInches": 21.5,
+   "refreshHz": 120,
+   "resolution": "FHD",
+   "panel": "VA",
+   "firstSeen": "2026-12-19",
+   "id": "p191"
+  },
+  {
+   "name": "Ecran Gamer - REDRAGON NEAPOLIS 23.8\" 100HZ",
+   "price": 239.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-redragon-neapolis-24-100hz-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-redragon-neapolis-23-8-100hz",
+   "perf": 35,
+   "sizeInches": 23.8,
+   "refreshHz": 100,
+   "resolution": null,
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p192"
+  },
+  {
+   "name": "ASUS VY229HF – Ecran 22″ FHD IPS 100Hz",
+   "price": 249.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/ecran-asus-vy229hf-22-fhd-ips-100hz/",
+   "category": "monitor",
+   "inStock": false,
+   "modelKey": "asus-vy229hf-ecran-22-fhd-ips-100hz",
+   "perf": 40,
+   "sizeInches": 22.0,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p193"
+  },
+  {
+   "name": "ECRAN XIAOMI A24i EU 23.8'' FHD 100Hz IPS 6ms GTG HDMI/DP / NOIR",
+   "price": 259.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/ecran-pc-tunisie/89247-ecran-xiaomi-a24i-eu-238-fhd-100hz-ips-6ms-gtg-hdmidp-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-xiaomi-a24i-eu-23-8-fhd-100hz-ips-6ms-gtg-hdmi-dp-noir",
+   "perf": 40,
+   "sizeInches": 23.8,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p194"
+  },
+  {
+   "name": "Ecran LG 24″ 100Hz FHD AMD FREESYNC 24MR400",
+   "price": 279.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/ecran-lg-24-100hz-fhd-amd-freesync-24mr400/",
+   "category": "monitor",
+   "inStock": false,
+   "oldPrice": 299.0,
+   "promo": true,
+   "modelKey": "ecran-lg-24-100hz-fhd-amd-freesync-24mr400",
+   "perf": 35,
+   "sizeInches": 24.0,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p195"
+  },
+  {
+   "name": "Ecran Gaming LG Ulragear 24G411B 24\" FHD 144Hz IPS Noir",
+   "price": 309.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/ecrans-gaming/103639-ecran-gaming-lg-ulragear-24g411b-24-fhd-144hz-ips-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gaming-lg-ulragear-24g411b-24-fhd-144hz-ips-noir",
+   "perf": 50,
+   "sizeInches": 24.0,
+   "refreshHz": 144,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p196"
+  },
+  {
+   "name": "Écran UNIVIEW MW-LC27-E 27″ Full HD 100Hz Noir",
+   "price": 319.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/ecran-uniview-mw-lc27-e-27-full-hd-100hz-noir/",
+   "category": "monitor",
+   "inStock": true,
+   "oldPrice": 349.0,
+   "promo": true,
+   "modelKey": "cran-uniview-mw-lc27-e-27-full-hd-100hz-noir",
+   "perf": 40,
+   "sizeInches": 27.0,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p197"
+  },
+  {
+   "name": "Ecran Asus TUF Gaming VG249QE5A 23.8\" FHD IPS 144Hz Noir",
+   "price": 329.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/ecran-gamer-tunisie/100733-ecran-asus-tuf-gaming-vg249qe5a-238-fhd-ips-144hz-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-asus-tuf-gaming-vg249qe5a-23-8-fhd-ips-144hz-noir",
+   "perf": 50,
+   "sizeInches": 23.8,
+   "refreshHz": 144,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p198"
+  },
+  {
+   "name": "Écran Redragon Hanmon GMW2581SE 24.5\" FHD 240Hz IPS Noir",
+   "price": 329.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/ecran-ordinateur-tunisie/95082-ecran-redragon-hanmon-gmw2581se-245-fhd-240hz-ips-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "cran-redragon-hanmon-gmw2581se-24-5-fhd-240hz-ips-noir",
+   "perf": 60,
+   "sizeInches": 24.5,
+   "refreshHz": 240,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p199"
+  },
+  {
+   "name": "Asus VA249HG Ecran 23.8″ Full HD IPS 120Hz",
+   "price": 329.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/asus-va249hg-ecran-23-8-full-hd-ips-120hz/",
+   "category": "monitor",
+   "inStock": true,
+   "oldPrice": 349.0,
+   "promo": true,
+   "modelKey": "asus-va249hg-ecran-23-8-full-hd-ips-120hz",
+   "perf": 50,
+   "sizeInches": 23.8,
+   "refreshHz": 120,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p200"
+  },
+  {
+   "name": "Ecran Gamer - REDRAGON HANMON 24.5\" IPS 240HZ FHD",
+   "price": 329.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-redragon-hanmon-245-ips-240hz-fhd-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-redragon-hanmon-24-5-ips-240hz-fhd",
+   "perf": 60,
+   "sizeInches": 24.5,
+   "refreshHz": 240,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p201"
+  },
+  {
+   "name": "Ecran Gamer - REDRAGON MEMPHIS II 27\" 120HZ IPS",
+   "price": 329.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-redragon-memphis-iii-27-120hz-ips-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-redragon-memphis-ii-27-120hz-ips",
+   "perf": 55,
+   "sizeInches": 27.0,
+   "refreshHz": 120,
+   "resolution": null,
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p202"
+  },
+  {
+   "name": "Dell E2225HS – Écran 21.5″ Full HD VA 75Hz",
+   "price": 334.9,
+   "store": "Wiki",
+   "url": "https://wiki.tn/dell-e2225hs-ecran-21-5-full-hd-va-75hz/",
+   "category": "monitor",
+   "inStock": true,
+   "modelKey": "dell-e2225hs-cran-21-5-full-hd-va-75hz",
+   "perf": 35,
+   "sizeInches": 21.5,
+   "refreshHz": 75,
+   "resolution": "FHD",
+   "panel": "VA",
+   "firstSeen": "2026-12-19",
+   "id": "p203"
+  },
+  {
+   "name": "Ecran Gamer Aero AE27EFI 27\" FHD 144Hz IPS Noir",
+   "price": 339.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/ecrans-grand-public/96546-ecran-gamer-aero-ae27efi-27-fhd-144hz-ips-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-aero-ae27efi-27-fhd-144hz-ips-noir",
+   "perf": 55,
+   "sizeInches": 27.0,
+   "refreshHz": 144,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p204"
+  },
+  {
+   "name": "Ecran Samsung S30GD 24\" Full HD 100Hz IPS Noir",
+   "price": 339.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/ecran-samsung/88752-ecran-samsung-s30gd-24-full-hd-100hz-ips-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-samsung-s30gd-24-full-hd-100hz-ips-noir",
+   "perf": 40,
+   "sizeInches": 24.0,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p205"
+  },
+  {
+   "name": "MSI MAG 255F E20 – Ecran Gamer 24.5″ Full HD 200Hz",
+   "price": 389.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/msi-mag-255f-e20-ecran-gamer-24-5-full-hd-200hz/",
+   "category": "monitor",
+   "inStock": false,
+   "modelKey": "msi-mag-255f-e20-ecran-gamer-24-5-full-hd-200hz",
+   "perf": 50,
+   "sizeInches": 24.5,
+   "refreshHz": 200,
+   "resolution": "FHD",
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p206"
+  },
+  {
+   "name": "Ecran Gamer - AOC 24G2SE 23.8\" AdaptiveSync 1MS / 165Hz",
+   "price": 389.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-aoc-24g2se-238-adaptivesync-1ms-165hz-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-aoc-24g2se-23-8-adaptivesync-1ms-165hz",
+   "perf": 50,
+   "sizeInches": 23.8,
+   "refreshHz": 165,
+   "resolution": null,
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p207"
+  },
+  {
+   "name": "Ecran Gaming REDRAGON AMBER III 27″ FHD INCURVÉ 200Hz",
+   "price": 399.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/ecran-gaming-redragon-amber-iii-27-fhd-incurve-200hz/",
+   "category": "monitor",
+   "inStock": true,
+   "modelKey": "ecran-gaming-redragon-amber-iii-27-fhd-incurv-200hz",
+   "perf": 55,
+   "sizeInches": 27.0,
+   "refreshHz": 200,
+   "resolution": "FHD",
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p208"
+  },
+  {
+   "name": "Ecran Gamer - BenQ MOBIUZ EX2510 25'' FHD IPS 1ms 144Hz",
+   "price": 589.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-benq-mobiuz-ex2510-25-fhd-ips-1ms-144hz-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-benq-mobiuz-ex2510-25-fhd-ips-1ms-144hz",
+   "perf": 50,
+   "sizeInches": 25.0,
+   "refreshHz": 144,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p209"
+  },
+  {
+   "name": "Ecran Redragon Leptis 27\" 2K QHD 75Hz IPS Noir",
+   "price": 599.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/ecran-ordinateur-tunisie/88728-ecran-redragon-leptis-27-2k-qhd-75hz-ips-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-redragon-leptis-27-2k-qhd-75hz-ips-noir",
+   "perf": 55,
+   "sizeInches": 27.0,
+   "refreshHz": 75,
+   "resolution": "QHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p210"
+  },
+  {
+   "name": "Écran Gamer Gigabyte 27\" GS27QCA QHD 180Hz Curved au meilleur prix en Tunisie 🎮 | Moniteur incurvé ultra-fluide | MEGA PC | GIGA TECH |",
+   "price": 599.0,
+   "store": "MegaPC",
+   "url": "https://megapc.tn/shop/product/Ecran-Gigabyte-27-LED-GS27QCA-QHD-2K-Curved-VA-180-Hz-1-ms-TUNISIE",
+   "category": "monitor",
+   "inStock": true,
+   "modelKey": "cran-gamer-gigabyte-27-gs27qca-qhd-180hz-curved-au-meilleur-prix-en-tunisie-moniteur-incurv-ultra-fluide-mega-pc-giga-tech",
+   "perf": 65,
+   "sizeInches": 27.0,
+   "refreshHz": 180,
+   "resolution": "QHD",
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p211"
+  },
+  {
+   "name": "Écran HP Série 5 PRO 524pn 24'' WUXGA IPS / 5ms GtG / 100Hz / Noir",
+   "price": 639.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/ecran-pc-tunisie/100145-ecran-hp-serie-5-pro-524pn-24-wuxga-ips-5ms-gtg-100hz-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "cran-hp-s-rie-5-pro-524pn-24-wuxga-ips-5ms-gtg-100hz-noir",
+   "perf": 40,
+   "sizeInches": 24.0,
+   "refreshHz": 100,
+   "resolution": null,
+   "panel": "IPS",
+   "firstSeen": "2026-12-19",
+   "id": "p212"
+  },
+  {
+   "name": "ASUS TUF VG249QM1A – Ecran Gamer-24 pouces – FHD -270Hz",
+   "price": 739.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/ecran-gamer-asus-tuf-vg249qm1a-24-inch-fhd-270hz-2/",
+   "category": "monitor",
+   "inStock": true,
+   "modelKey": "asus-tuf-vg249qm1a-ecran-gamer-24-pouces-fhd-270hz",
+   "perf": 55,
+   "sizeInches": 24.0,
+   "refreshHz": 270,
+   "resolution": "FHD",
+   "panel": null,
+   "firstSeen": "2026-12-19",
+   "id": "p213"
+  },
+  {
+   "name": "Écran Gaming LG 32MR50C 32″ Curved FHD 100 Hz Noir 🖥️ | Dalle VA – 1920x1080 – HDMI/VGA | Meilleur Prix Tunisie 2025 | MEGA PC | GIGA TECH",
+   "price": 849.0,
+   "store": "MegaPC",
+   "url": "https://megapc.tn/shop/product/Ecran-Gaming-LG-32MR50C-32-Curved-FHD-100-Hz-Noir-Dalle-VA",
+   "category": "monitor",
+   "inStock": true,
+   "modelKey": "cran-gaming-lg-32mr50c-32-curved-fhd-100-hz-noir-dalle-va-1920x1080-hdmi-vga-meilleur-prix-tunisie-2025-mega-pc-giga-tech",
+   "perf": 40,
+   "sizeInches": 32.0,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": "VA",
+   "firstSeen": "2026-12-19",
+   "id": "p214"
   }
  ]
 }
