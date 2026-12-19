@@ -273,4 +273,40 @@ sc.enrich_wiki_stock(
     sleep=lambda seconds: None)
 check(len(cap_fetched) == 40, f"wiki enrichment capped at 40 pages ({len(cap_fetched)})")
 
+# Monitor curation (v3.4): specs only from title, TVs/stands/no-size skipped
+def raw(name, cat, price=500, store="Tunisianet", url=None, stock="En stock"):
+    return {"name": name, "category": cat, "price": price, "store": store,
+            "url": url or f"https://www.tunisianet.com.tn/{abs(hash(name))%99999}-x.html",
+            "stock_raw": stock}
+mons = sc.curate([
+    raw('Ecran Gamer MSI 24" FHD IPS 144Hz', "monitor", 549),
+    raw("Moniteur Samsung 27 pouces QHD 165Hz VA", "monitor", 899),
+    raw('Ecran PC 22" FHD 75Hz', "monitor", 379),
+    raw('Televiseur 43" 4K Smart TV', "monitor", 1299),
+    raw("Support ecran bureau reglable", "monitor", 89),
+    raw("Ecran gamer sans taille 144Hz", "monitor", 499),
+    raw('Ecran Portable 15.6" FHD', "monitor", 429),
+])
+check(len(mons) == 3, f"monitor curation keeps 3 real monitors, skips TV/stand/no-size/portable ({len(mons)})")
+m24 = next((m for m in mons if m["sizeInches"] == 24), {})
+check(m24.get("refreshHz") == 144 and m24.get("resolution") == "FHD"
+      and m24.get("panel") == "IPS",
+      f"monitor specs parsed from title ({m24.get('refreshHz')}Hz {m24.get('resolution')} {m24.get('panel')})")
+check(sc.validate(mons) is None, "curated monitors pass validation")
+check(any("monitor" in q for q in [sc.QUERIES]) and len(sc.QUERIES["monitor"]) >= 4,
+      "monitor search queries configured")
+# GPU widening: new models curated, prebuilt PCs still rejected
+gpus = sc.curate([
+    raw("Carte Graphique MSI RTX 5060 Ti 8Go", "gpu", 1899),
+    raw("Carte Graphique Gigabyte RX 7600 8Go", "gpu", 1199),
+    raw("Carte Graphique ASUS RTX 4070 12Go", "gpu", 2499),
+    raw("Pc Game Station 501 Ultra RTX 5060 8Go", "gpu", 3299),
+    raw("PC Gamer RTX 4060 complet", "gpu", 2899),
+    raw("Carte Graphique Modele Inconnu XYZ 9000", "gpu", 999),
+])
+check(sorted(g["modelKey"] for g in gpus) == ["rtx4070", "rtx5060ti", "rx7600"],
+      f"widened GPU models curated, prebuilts/unknown skipped ({[g['modelKey'] for g in gpus]})")
+check(len(sc.QUERIES["gpu"]) >= 10, f"GPU queries widened ({len(sc.QUERIES['gpu'])})")
+
+
 raise SystemExit(1 if fails else 0)

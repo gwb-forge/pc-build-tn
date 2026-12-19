@@ -1,6 +1,6 @@
 // PC Build TN compatibility + optimizer engine. Works in browser and Node.
 (function (root) {
-  const VERSION = "v3.3.2";
+  const VERSION = "v3.4.0";
   const CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"];
   // Delivery estimates (DT). Free-above thresholds verified on store pages
   // 2026-12-17: Tunisianet and Spacenet publish free delivery from 300 DT;
@@ -53,7 +53,7 @@
   // A genuine promo (barred old price near the reference, discount <=50%
   // off that old price) is not quarantined solely for being discounted.
   const PRICE_FLOORS = { cpu: 150, motherboard: 80, ram: 60, gpu: 250,
-                         ssd: 80, psu: 60, case: 35, cooler: 20 };
+                         ssd: 80, psu: 60, case: 35, cooler: 20, monitor: 150 };
   const median = (xs) => { const s = [...xs].sort((a, b) => a - b);
     return s.length ? s[Math.floor(s.length / 2)] : null; };
   function flagSuspicious(products) {
@@ -90,7 +90,7 @@
   // Short display name: strip French store-title prefixes.
   function shortName(name) {
     return String(name || "")
-      .replace(/^(processeur( de bureau)?|carte (mère|mere|méther|graphique|graphique gaming)|barrette (mémoire|memoire)( gaming)?|kit (mémoire|memoire)|bo[iî]tier( gaming| gamer)?|disque dur ssd|ssd|alimentation( pc)?|refroidisseur( processeur| cpu)?|ventirad|mémoire|memoire)\s+/i, "")
+      .replace(/^(processeur( de bureau)?|carte (mère|mere|méther|graphique|graphique gaming)|barrette (mémoire|memoire)( gaming)?|kit (mémoire|memoire)|bo[iî]tier( gaming| gamer)?|disque dur ssd|ssd|alimentation( pc)?|refroidisseur( processeur| cpu)?|ventirad|mémoire|memoire|écran|ecran|moniteur( gaming| gamer)?)\s+/i, "")
       .replace(/^(gaming|gamer)\s+/i, "")
       .trim() || String(name || "");
   }
@@ -150,6 +150,14 @@
     if (mb && pcCase && (!pcCase.formFactors || pcCase.formFactors.length === 0)) {
       issues.push({ level: "warn", message: "Case size unknown from the store listing: check the case fits a " + (mb.formFactor || "") + " motherboard before buying." });
     }
+    if (build.monitor) {
+      const m = build.monitor;
+      const spec = [m.sizeInches ? `${m.sizeInches}"` : null,
+        m.resolution, m.refreshHz ? `${m.refreshHz}Hz` : null, m.panel]
+        .filter(Boolean).join(" ");
+      issues.push({ level: "ok", message: `Monitor included in the budget${spec ? ` (${spec}, from the store listing)` : ""}. Keyboard, mouse and speakers are not included.` });
+      if (!m.refreshHz) issues.push({ level: "warn", message: "Monitor refresh rate is not stated in the store listing: confirm it on the store page, especially for gaming." });
+    }
     if (gpu && gpu.lengthMm && pcCase && pcCase.maxGpuMm && gpu.lengthMm > pcCase.maxGpuMm) {
       issues.push({ level: "warn", message: `GPU is about ${gpu.lengthMm}mm long; check the case clearance (listed max ${pcCase.maxGpuMm}mm) before buying.` });
     }
@@ -171,7 +179,8 @@
     return true;
   }
   const SEARCH_ORDER = ["cpu", "motherboard", "ram", "gpu", "cooler", "psu", "ssd", "case"];
-  const totalPrice = (build) => CATEGORIES.reduce((s, c) => s + (build[c]?.price || 0), 0);
+  const totalPrice = (build) => CATEGORIES.reduce((s, c) => s + (build[c]?.price || 0), 0)
+    + (build.monitor?.price || 0);
 
   // Dual-channel without a kit listing: two identical single sticks of the
   // same SKU from the same store are a real dual-channel setup. Derive a
@@ -200,16 +209,16 @@
   // Use-case balance: weights decide where the budget goes.
   const USE_CASES = {
     gaming: { label: "Gaming", gpuOptional: false,
-      weights: { cpu: 1.3, motherboard: 0.3, ram: 0.8, gpu: 2.4, ssd: 0.7, psu: 0.3, case: 0.2, cooler: 0.1 },
+      weights: { cpu: 1.3, motherboard: 0.3, ram: 0.8, gpu: 2.4, ssd: 0.7, psu: 0.3, case: 0.2, cooler: 0.1, monitor: 1.2 },
       explain: "Gaming puts the biggest share into the graphics card (it decides FPS), then a CPU fast enough not to bottleneck it, 16GB RAM and a fast NVMe for loading. Case and motherboard stay basic." },
     editing: { label: "Video editing", gpuOptional: true,
-      weights: { cpu: 2.4, motherboard: 0.4, ram: 1.8, gpu: 1.3, ssd: 1.6, psu: 0.3, case: 0.2, cooler: 0.1 },
+      weights: { cpu: 2.4, motherboard: 0.4, ram: 1.8, gpu: 1.3, ssd: 1.6, psu: 0.3, case: 0.2, cooler: 0.1, monitor: 0.8 },
       explain: "Video editing puts the budget into CPU cores (render/export speed), 32GB RAM (timeline + previews without swapping) and large fast NVMe storage for footage. The GPU only accelerates some effects, so it comes second." },
     coding: { label: "Coding", gpuOptional: true,
-      weights: { cpu: 2.0, motherboard: 0.4, ram: 1.6, gpu: 0.1, ssd: 1.4, psu: 0.3, case: 0.2, cooler: 0.1 },
+      weights: { cpu: 2.0, motherboard: 0.4, ram: 1.6, gpu: 0.1, ssd: 1.4, psu: 0.3, case: 0.2, cooler: 0.1, monitor: 0.8 },
       explain: "Coding puts the budget into CPU (compiles, containers, emulators), 32GB RAM (IDE + browser + Docker at once) and a fast NVMe. Integrated graphics are fine, so almost nothing goes to a GPU." },
     office: { label: "Office / general", gpuOptional: true, costPenalty: 0.06,
-      weights: { cpu: 1.0, motherboard: 0.3, ram: 0.9, gpu: 0.05, ssd: 1.2, psu: 0.3, case: 0.2, cooler: 0.1 },
+      weights: { cpu: 1.0, motherboard: 0.3, ram: 0.9, gpu: 0.05, ssd: 1.2, psu: 0.3, case: 0.2, cooler: 0.1, monitor: 0.5 },
       explain: "Office/general keeps total cost low: a modest CPU, 16GB RAM so multitasking stays smooth, and an NVMe SSD instead of a hard drive (the single biggest speed feel). No gaming GPU needed." },
   };
 
@@ -221,7 +230,8 @@
     const raw = Number(q.get("budget"));
     const budget = Number.isFinite(raw) ? Math.min(50000, Math.max(0, raw)) : 0;
     const use = q.get("use");
-    return { budget, use: Object.hasOwn(USE_CASES, use) ? use : null };
+    return { budget, use: Object.hasOwn(USE_CASES, use) ? use : null,
+             setup: q.get("setup") === "1" };
   }
 
   function partScore(cat, part, useCase) {
@@ -257,7 +267,7 @@
   };
 
   // Exhaustive search with pruning over in-stock parts; dataset is small (~15/cat).
-  function bestBuild(products, budget, useCase) {
+  function bestTower(products, budget, useCase) {
     flagSuspicious(products);
     products = expandRamOptions(products);
     const byCat = {};
@@ -318,6 +328,35 @@
     return best;
   }
 
+  // Complete-setup mode: monitor is an optional extra inside the same
+  // budget, never part of the tower search. Candidates are the cheapest
+  // usable monitors plus the highest-performing few; each is paired with
+  // the best tower that fits what is left. Out-of-stock / en arrivage /
+  // quarantined monitors are excluded exactly like tower parts.
+  function monitorCandidates(products) {
+    const avail = products.filter((p) => p.category === "monitor" && usable(p))
+      .sort((a, b) => a.price - b.price);
+    const cand = [...avail.slice(0, 6),
+      ...[...avail].sort((a, b) => (b.perf || 0) - (a.perf || 0)).slice(0, 4)];
+    return [...new Map(cand.map((p) => [p.id, p])).values()];
+  }
+  function bestBuild(products, budget, useCase, opts) {
+    if (!opts?.includeMonitor) return bestTower(products, budget, useCase);
+    flagSuspicious(products);
+    let best = null;
+    for (const monitor of monitorCandidates(products)) {
+      if (monitor.price >= budget) continue;
+      const tower = bestTower(products, budget - monitor.price, useCase);
+      if (!tower) continue;
+      const score = tower.score + partScore("monitor", monitor, useCase);
+      if (!best || score > best.score) {
+        best = { build: { ...tower.build, monitor },
+                 total: tower.total + monitor.price, score };
+      }
+    }
+    return best;
+  }
+
   // Same-model alternatives only for categories whose modelKey truly
   // identifies the same product across stores (CPU/GPU/motherboard).
   function alternativesFor(products, part) {
@@ -335,7 +374,7 @@
 
   // Cheapest compatible build for a use case, ignoring budget (for the
   // "no build fits, cheapest possible is X" message). Branch-and-bound.
-  function cheapestBuild(products, useCase) {
+  function cheapestTower(products, useCase) {
     flagSuspicious(products);
     products = expandRamOptions(products);
     const byCat = {};
@@ -371,11 +410,23 @@
     return best;
   }
 
+  function cheapestBuild(products, useCase, opts) {
+    const tower = cheapestTower(products, useCase);
+    if (!opts?.includeMonitor) return tower;
+    if (!tower) return null;
+    flagSuspicious(products);
+    const monitor = monitorCandidates(products)
+      .sort((a, b) => a.price - b.price)[0];
+    if (!monitor) return null;
+    return { build: { ...tower.build, monitor },
+             total: tower.total + monitor.price };
+  }
+
   // Purchasing options: cheapest split (given build) vs cheapest
   // single-store builds, each with estimated delivery per store.
   function optionTotals(build) {
     const byStore = {};
-    for (const c of CATEGORIES) {
+    for (const c of [...CATEGORIES, "monitor"]) {
       const part = build[c];
       if (part) byStore[part.store] = (byStore[part.store] || 0) + part.price;
     }
@@ -386,7 +437,7 @@
              stores, storeCount: stores.length, byStore };
   }
 
-  function purchasingOptions(products, budget, useCase, splitResult) {
+  function purchasingOptions(products, budget, useCase, splitResult, opts) {
     flagSuspicious(products);
     const options = [];
     if (splitResult) options.push({ kind: "split", label: "Cheapest split across stores",
@@ -397,12 +448,14 @@
       const mine = products.filter((p) => p.store === store);
       const missing = CATEGORIES.filter((c) => c !== "gpu" && c !== "cooler"
         && !mine.some((p) => p.category === c && usable(p)));
-      const r = bestBuild(mine, budget, useCase);
+      if (opts?.includeMonitor
+          && !mine.some((p) => p.category === "monitor" && usable(p))) missing.push("monitor");
+      const r = bestBuild(mine, budget, useCase, opts);
       if (r) {
         options.push({ kind: "single", store, label: `All from ${store}`,
                        ...optionTotals(r.build) });
       } else {
-        const min = cheapestBuild(mine, useCase);
+        const min = cheapestBuild(mine, useCase, opts);
         unavailable.push({ store,
           reason: missing.length ? `no ${missing.join("/")} listed`
             : min ? `cheapest complete build there is ~${Math.round(min.total)} DT (over budget)`
@@ -443,7 +496,7 @@
   // Purchase-confidence breakdown: what is actually verified vs estimated
   // for one build. Honest labels only, no fake precision.
   function confidence(build, fetchedAt) {
-    const parts = CATEGORIES.map((c) => build[c]).filter(Boolean);
+    const parts = [...CATEGORIES, "monitor"].map((c) => build[c]).filter(Boolean);
     const confirmed = parts.filter((p) => p.inStock === true).length;
     const unknown = parts.filter((p) => p.inStock !== true && p.inStock !== false).length;
     const out = parts.filter((p) => p.inStock === false).length;
@@ -483,7 +536,7 @@
              deliveryRows, totals };
   }
 
-  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, dealInfo, partScore, safeUrl, STORE_HOSTS, flagSuspicious, parseShareParams };
+  const api = { VERSION, CATEGORIES, USE_CASES, SAME_MODEL_CATS, esc, shortName, checkCompatibility, isCompatible, totalPrice, bestBuild, cheapestBuild, cheapestFor, alternativesFor, estimatedDraw, DELIVERY, deliveryFor, optionTotals, purchasingOptions, expandRamOptions, confidence, dealInfo, partScore, safeUrl, STORE_HOSTS, flagSuspicious, parseShareParams, monitorCandidates };
   if (typeof module !== "undefined") module.exports = api;
   root.PCBuildTN = api;
 })(typeof window !== "undefined" ? window : globalThis);

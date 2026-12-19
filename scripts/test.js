@@ -285,5 +285,48 @@ assert(E.parseShareParams("?budget=NaN").budget === 0, "NaN budget -> 0");
 assert(E.parseShareParams("?budget=-500").budget === 0, "negative budget clamped to 0");
 assert(E.parseShareParams("?budget=1e999").budget === 0, "infinite budget -> 0");
 
+// Complete-setup mode (v3.4): synthetic monitor fixtures on real tower data
+const monitors = [
+  { id: "mon1", category: "monitor", name: "Ecran Test 24\" FHD 144Hz IPS", price: 449,
+    store: "Tunisianet", inStock: true, modelKey: "mon1", perf: 60,
+    sizeInches: 24, refreshHz: 144, resolution: "FHD", panel: "IPS" },
+  { id: "mon2", category: "monitor", name: "Ecran Test 27\" QHD 165Hz", price: 899,
+    store: "Spacenet", inStock: true, modelKey: "mon2", perf: 75,
+    sizeInches: 27, refreshHz: 165, resolution: "QHD", panel: null },
+  { id: "monOut", category: "monitor", name: "Ecran Out 24\" 60Hz", price: 299,
+    store: "Wiki", inStock: false, availability: "arrivage", modelKey: "monOut",
+    perf: 35, sizeInches: 24, refreshHz: 60, resolution: "FHD", panel: null },
+  { id: "monCheap", category: "monitor", name: "Ecran Poison 24\"", price: 40,
+    store: "Wiki", inStock: true, modelKey: "monCheap", perf: 35, sizeInches: 24 },
+];
+const withMon = [...P, ...monitors];
+const setup = E.bestBuild(withMon, 3000, "gaming", { includeMonitor: true });
+assert(setup && setup.build.monitor && setup.total <= 3000,
+  `complete setup fits 3000 incl. monitor (total ${setup?.total}, monitor ${setup?.build.monitor?.price}DT)`);
+assert(setup && setup.build.monitor.id !== "monOut" && setup.build.monitor.id !== "monCheap",
+  "en-arrivage and poisoned monitors excluded from complete setup");
+assert(setup && E.totalPrice(setup.build) === setup.total,
+  "totalPrice includes monitor");
+assert(E.bestBuild(P, 3000, "gaming", { includeMonitor: true }) === null,
+  "no monitor data -> no complete setup (never invented)");
+const towerOnly = E.bestBuild(withMon, 3000, "gaming");
+assert(towerOnly && !towerOnly.build.monitor, "tower mode unchanged by monitor data");
+const minSetup = E.cheapestBuild(withMon, "gaming", { includeMonitor: true });
+assert(minSetup && minSetup.build.monitor.price === 449
+  && minSetup.total === E.cheapestBuild(P, "gaming").total + 449,
+  `cheapest complete setup = cheapest tower + cheapest usable monitor (${minSetup?.total})`);
+const setupPurch = E.purchasingOptions(withMon, 3000, "gaming", setup, { includeMonitor: true });
+assert(setupPurch.options.every((o) => o.build.monitor),
+  "purchasing options all include monitor in complete-setup mode");
+assert(setupPurch.options.filter((o) => o.kind === "single")
+  .every((o) => o.build.monitor.store === o.store),
+  "single-store complete setup buys monitor from same store");
+assert(E.parseShareParams("?budget=2800&use=gaming&setup=1").setup === true
+  && E.parseShareParams("?budget=2800").setup === false,
+  "share param setup=1 parsed, absent = tower only");
+assert(E.checkCompatibility(setup.build).some((i) => /Monitor included/.test(i.message)),
+  "compatibility notes monitor included, peripherals not");
+
+
 if (failures) { console.error(`\n${failures} assertion(s) FAILED`); process.exit(1); }
 console.log("\nAll assertions passed.");

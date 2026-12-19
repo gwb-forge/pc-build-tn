@@ -12,7 +12,15 @@ work together or balance a build for what you'll use it for. PC Build TN does bo
   If no honest build fits the budget, it says so and shows the cheapest
   possible build for that use case instead of faking one. A default build
   loads immediately; budget/use-case live in the URL for sharing
-  (copy link / WhatsApp).
+  (copy link / WhatsApp / downloadable build-summary image with the
+  site name and price date on it).
+- **🖥️ Complete-setup mode** (v3.4) — optional checkbox: a monitor is
+  included inside the same budget (real scraped monitor listings only,
+  specs parsed from the listing title, out-of-stock / en-arrivage /
+  quarantined monitors excluded like any part). Purchasing options and
+  single-store builds include the monitor too. Keyboard/mouse are not
+  included. Share links carry `setup=1`. If no monitor data exists, the
+  site says so instead of inventing a price.
 - **🧩 Parts mode** — pick your own components (including an optional CPU
   cooler) and get plain-language compatibility verdicts: CPU socket vs
   motherboard, DDR4 vs DDR5, PSU wattage vs estimated draw (CPU + GPU +
@@ -210,8 +218,8 @@ install + offline prices, then price-drop and stock alerts.
   go back to when our daily checks first saw the listing.
 - The performance index is derived from lookup tables in the scraper
   (per model class for CPU/GPU, per capacity for RAM/SSD), not benchmarks.
-- Monitor, Windows licence, PSU quality, and GPU length clearance are not
-  covered yet.
+- Windows licence, keyboard/mouse, PSU quality, and GPU length clearance
+  are not covered yet. Monitor specs come from listing titles only.
 
 ## License
 

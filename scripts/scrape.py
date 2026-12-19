@@ -58,7 +58,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-UA = "PCBuildTNBot/3.3.2 (+https://pc-build-tn.netlify.app/)"
+UA = "PCBuildTNBot/3.4.0 (+https://pc-build-tn.netlify.app/)"
 MAX_PAGE_BYTES = 3 * 1024 * 1024      # search/product pages (largest seen ~1.5MB)
 MAX_SITEMAP_BYTES = 10 * 1024 * 1024
 MAX_NAME_CHARS = 200
@@ -76,9 +76,11 @@ STORE_HOSTS = {
 # stricter and only flag, never reject a whole store.
 PRICE_BOUNDS = {"cpu": (20, 5000), "motherboard": (20, 5000), "ram": (20, 5000),
                 "gpu": (20, 15000), "ssd": (20, 5000), "psu": (20, 3000),
-                "case": (20, 3000), "cooler": (10, 2000)}
+                "case": (20, 3000), "cooler": (10, 2000),
+                "monitor": (50, 8000)}
 PRICE_FLOORS = {"cpu": 150, "motherboard": 80, "ram": 60, "gpu": 250,
-                "ssd": 80, "psu": 60, "case": 35, "cooler": 20}
+                "ssd": 80, "psu": 60, "case": 35, "cooler": 20,
+                "monitor": 150}
 SLEEP_S = 1.0
 TIMEOUT_S = 20
 MAX_RETRIES = 2
@@ -97,7 +99,12 @@ QUERIES = {
             "barrette memoire DDR4 32Go", "barrette memoire DDR5 32Go",
             "kit memoire DDR4 2x8Go", "kit memoire DDR5 2x16Go",
             "barrette memoire DDR4 2x16Go", "barrette memoire DDR5 2x8Go"],
-    "gpu": ["RTX 4060", "RX 6600", "RTX 3050", "GTX 1660 super"],
+    "gpu": ["RTX 4060", "RX 6600", "RTX 3050", "GTX 1660 super",
+            "RTX 5060", "RTX 5060 Ti", "RTX 4070", "RX 7600",
+            "RTX 3060", "RTX 5050", "carte graphique gaming"],
+    "monitor": ["ecran gamer 24 pouces 144Hz", "ecran 24 pouces IPS",
+                "ecran gamer 27 pouces", "moniteur gaming 27 pouces QHD",
+                "ecran PC 22 pouces"],
     "ssd": ["SSD NVMe 1To", "SSD NVMe 512Go"],
     "psu": ["alimentation 650W 80 plus", "alimentation 550W 80 plus"],
     "case": ["boitier gamer ATX"],
@@ -105,6 +112,9 @@ QUERIES = {
                "refroidisseur CPU air cooler"],
 }
 CATEGORIES = ["cpu", "motherboard", "ram", "gpu", "ssd", "psu", "case", "cooler"]
+# Monitor is an optional complete-setup extra, never part of the tower
+# search; it is scraped/curated/capped/validated alongside the tower cats.
+ALL_CATEGORIES = CATEGORIES + ["monitor"]
 
 
 def valid_product_url(url, store):
@@ -478,10 +488,14 @@ MEGAPC_SLUGS = {
     "psu": [r"alimentation.*\d{3}w", r"\d{3}w.*80", r"bloc-d-alimentation"],
     "case": [r"^boitier", r"boitier.*(atx|gamer|gaming|moyen-tour)"],
     "cooler": [r"refroidisseur.*(processeur|cpu)", r"ventirad", r"cpu-cooler", r"air-cooler"],
+    "monitor": [r"ecran.*(gamer|gaming|ips|hz|pouces)", r"moniteur.*(gamer|gaming|ips)"],
 }
 MEGAPC_BAD_SLUG = re.compile(
     r"pc-gamer|pc-portable|build|bundle|pack|setup|portable|smartphone|"
     r"tablette|casque|clavier|souris|ecran|monitor", re.I)
+MEGAPC_BAD_SLUG_MONITOR = re.compile(
+    r"pc-gamer|pc-portable|build|bundle|pack|setup|portable|smartphone|"
+    r"tablette|casque|clavier|souris|support|bras|televiseur|tv-", re.I)
 
 
 def parse_megapc_product(page, url):
@@ -525,7 +539,8 @@ def scrape_megapc(max_per_cat=8):
         picked = []
         for url in urls:
             slug = url.rsplit("/", 1)[-1].lower()
-            if MEGAPC_BAD_SLUG.search(slug):
+            bad = MEGAPC_BAD_SLUG_MONITOR if cat == "monitor" else MEGAPC_BAD_SLUG
+            if bad.search(slug):
                 continue
             if any(re.search(pat, slug) for pat in patterns):
                 picked.append(url)
@@ -618,8 +633,14 @@ CPU = [  # pattern, modelKey, socket, tdp, cores, perf, igpu
     (r"14400F", "i5-14400f", "LGA1700", 65, 10, 68, False),
     (r"12400F", "i5-12400f", "LGA1700", 65, 6, 62, False),
     (r"12100F", "i3-12100f", "LGA1700", 58, 4, 48, False)]
-GPU = [(r"4070 SUPER", "rtx4070s", 220, 95), (r"4070", "rtx4070", 200, 90),
+GPU = [(r"4090", "rtx4090", 450, 100), (r"4080", "rtx4080", 320, 98),
+       (r"5080", "rtx5080", 360, 99), (r"5070 Ti", "rtx5070ti", 300, 96),
+       (r"4070 Ti SUPER", "rtx4070tis", 285, 96), (r"4070 Ti", "rtx4070ti", 285, 94),
+       (r"4070 SUPER", "rtx4070s", 220, 95), (r"4070", "rtx4070", 200, 90),
        (r"5070", "rtx5070", 250, 94), (r"5060 Ti", "rtx5060ti", 180, 84),
+       (r"RX ?7900", "rx7900", 315, 95), (r"RX ?7800", "rx7800xt", 263, 88),
+       (r"RX ?7700", "rx7700xt", 245, 82), (r"RX ?6750|RX ?6700", "rx6700xt", 230, 72),
+       (r"RX ?6650", "rx6650xt", 176, 62), (r"ARC B580", "arc-b580", 190, 60),
        (r"5060", "rtx5060", 145, 78), (r"5050", "rtx5050", 130, 62),
        (r"4060 Ti.*16\s*G", "rtx4060ti-16gb", 165, 76),
        (r"4060 Ti", "rtx4060ti-8gb", 160, 74), (r"4060", "rtx4060", 115, 70),
@@ -763,7 +784,7 @@ def curate(raw):
         elif cat == "gpu":
             if not re.search(r"carte graphique|geforce|radeon|rtx|gtx|rx ?\d{4}", name, re.I):
                 continue
-            if re.search(r"pc gamer|ordinateur", name, re.I):
+            if re.search(r"pc gamer|pc game|game station|ordinateur|pc de bureau|unite centrale", name, re.I):
                 continue
             m = next((g for g in GPU if re.search(g[0], name, re.I)), None)
             if not m:
@@ -811,11 +832,43 @@ def curate(raw):
             p.update(modelKey=slugify(name), perf=45, sockets=sockets,
                      coolerType="liquid" if re.search(r"water|liquid|aio|240|360", name, re.I)
                      else "air")
+        elif cat == "monitor":
+            # Specs come only from the listing title; no size = skipped,
+            # never guessed. TVs, stands and portable panels are not
+            # desktop monitors for a complete setup.
+            if not re.search(r"ecran|écran|moniteur|monitor", name, re.I):
+                continue
+            if re.search(r"televiseur|téléviseur|\bTV\b|support|bras|portable|"
+                         r"pc gamer|ordinateur|all.in.one", name, re.I):
+                continue
+            size_m = re.search(r"(\d{2}(?:[.,]\d)?)\s*(?:pouces?|inch|\"|″|'')", name, re.I) \
+                or re.search(r"\b(21|22|24|25|27|28|32|34)\s*(?:FHD|QHD|UHD|IPS|VA|TN|OLED|Hz)", name, re.I)
+            if not size_m:
+                continue
+            size = float(size_m.group(1).replace(",", "."))
+            if not 19 <= size <= 40:
+                continue
+            hz_m = re.search(r"(\d{2,3})\s*Hz", name, re.I)
+            hz = int(hz_m.group(1)) if hz_m else None
+            if hz is not None and not 50 <= hz <= 500:
+                hz = None
+            res = ("4K" if re.search(r"4K|UHD|3840", name, re.I)
+                   else "QHD" if re.search(r"QHD|1440|2K", name, re.I)
+                   else "FHD" if re.search(r"FHD|1080|full ?hd", name, re.I) else None)
+            panel = next((x for x in ("OLED", "IPS", "VA", "TN")
+                          if re.search(rf"\b{x}\b", name, re.I)), None)
+            # Perf: refresh first (gaming), then size/resolution/panel.
+            perf = 30 + (25 if (hz or 0) >= 240 else 20 if (hz or 0) >= 165
+                         else 15 if (hz or 0) >= 120 else 5 if hz else 0) \
+                + (10 if res == "QHD" else 12 if res == "4K" else 0) \
+                + (5 if size >= 27 else 0) + (5 if panel in ("IPS", "OLED") else 0)
+            p.update(modelKey=slugify(name), perf=perf, sizeInches=size,
+                     refreshHz=hz, resolution=res, panel=panel)
         out.append(p)
     # dedup same store+url, cap per category (cheapest first, max 2 per model+store)
     seen = {(p["store"], p["url"]): p for p in out}
     final = []
-    for cat in CATEGORIES:
+    for cat in ALL_CATEGORIES:
         items = sorted((p for p in seen.values() if p["category"] == cat),
                        key=lambda x: x["price"])
         kept, per_model = [], {}
@@ -847,6 +900,8 @@ def _subgroup(p):
         return (tuple(p.get("sockets", [])),)
     if cat == "gpu":
         return (p.get("modelKey"),)
+    if cat == "monitor":
+        return (p.get("sizeInches"), bool((p.get("refreshHz") or 0) >= 120))
     if cat == "ssd":
         return (p.get("capacityGB"),)
     if cat == "psu":
@@ -857,7 +912,7 @@ def _subgroup(p):
 def cap_categories(products, cap=24):
     """Cap each category, round-robin across subgroups, cheapest first."""
     out = []
-    for cat in CATEGORIES:
+    for cat in ALL_CATEGORIES:
         groups = {}
         for p in sorted((x for x in products if x["category"] == cat),
                         key=lambda x: (bool(x.get("suspicious")), x["price"])):
@@ -884,7 +939,7 @@ def validate(products):
             return f"unknown store: {p}"
         if not valid_product_url(p["url"], p["store"]):
             return f"url off {p['store']} host allowlist: {p}"
-        if p["category"] not in CATEGORIES:
+        if p["category"] not in ALL_CATEGORIES:
             return f"bad category: {p}"
         lo, hi = PRICE_BOUNDS[p["category"]]
         if not isinstance(p["price"], (int, float)) or isinstance(p["price"], bool) \
@@ -986,7 +1041,7 @@ def enrich_wiki_stock(products, cap=40, fetch_page=None, sleep=None):
         items.sort(key=lambda item: min(p["price"] for p in item[1]))
     ordered = []
     while any(by_cat.values()):
-        for cat in CATEGORIES:
+        for cat in ALL_CATEGORIES:
             if by_cat.get(cat):
                 ordered.append(by_cat[cat].pop(0))
 
@@ -1103,7 +1158,7 @@ def main():
     from collections import Counter
     old_cats = Counter(p["category"] for p in existing.get("products", []))
     new_cats = Counter(p["category"] for p in merged)
-    for cat in CATEGORIES:
+    for cat in ALL_CATEGORIES:
         if old_cats[cat] >= 5 and new_cats[cat] < max(2, old_cats[cat] * 0.4):
             print(f"WARNING: category {cat} collapsed {old_cats[cat]} -> {new_cats[cat]}; "
                   f"keeping previous {cat} products", file=sys.stderr)
@@ -1132,7 +1187,7 @@ def main():
         print(f"Validation failed, data left unchanged: {err}", file=sys.stderr)
         return 1
 
-    merged.sort(key=lambda p: (CATEGORIES.index(p["category"]), p["price"]))
+    merged.sort(key=lambda p: (ALL_CATEGORIES.index(p["category"]), p["price"]))
     for i, p in enumerate(merged):
         p["id"] = f"p{i}"
     stores_updated = dict(existing.get("storesUpdated", {}))

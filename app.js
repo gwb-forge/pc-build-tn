@@ -26,11 +26,12 @@ const dealBadge = (p) => { const d = dealInfo(p);
 const suspiciousBadge = (p) => p.suspicious
   ? `<div class="alt deal">⚠️ ${esc(p.suspiciousReason || "unusually cheap — verify before purchase")}</div>` : "";
 const CAT_LABEL = { cpu: "CPU", motherboard: "Motherboard", ram: "RAM", gpu: "GPU",
-                    ssd: "SSD", psu: "PSU", case: "Case", cooler: "Cooler" };
+                    ssd: "SSD", psu: "PSU", case: "Case", cooler: "Cooler",
+                    monitor: "Monitor" };
 
 function buildTable(build) {
   let cards = "";
-  for (const cat of CATEGORIES) {
+  for (const cat of [...CATEGORIES, ...(build.monitor ? ["monitor"] : [])]) {
     const p = build[cat];
     if (!p) {
       const label = cat === "gpu" ? "Integrated graphics (no GPU)"
@@ -41,6 +42,10 @@ function buildTable(build) {
         <div class="part-main">${esc(label)}</div><div class="price">0 DT</div></div>`;
       continue;
     }
+    const monitorNote = cat === "monitor"
+      ? `<div class="alt">${[p.sizeInches ? p.sizeInches + '"' : null, p.resolution,
+          p.refreshHz ? p.refreshHz + "Hz" : "refresh rate not stated — confirm",
+          p.panel].filter(Boolean).map(esc).join(" · ")}</div>` : "";
     const ramNote = cat === "ram"
       ? `<div class="alt">${p.buyTwo
           ? `2× identical sticks (buy 2): ${p.capacityGB}GB total dual-channel — price shown is for both (${fmt(p.unitPrice)} each)`
@@ -57,7 +62,7 @@ function buildTable(build) {
       : `<span title="${esc(p.name)}">${esc(shortName(p.name))}</span> <span class="badge out">link blocked (unexpected store address)</span>`;
     cards += `<div class="part">
       <div class="part-cat">${CAT_LABEL[cat]}</div>
-      <div class="part-main">${titleHtml}${suspiciousBadge(p)}${dealBadge(p)}${ramNote}${note}
+      <div class="part-main">${titleHtml}${suspiciousBadge(p)}${dealBadge(p)}${monitorNote}${ramNote}${note}
         <div class="part-store">${esc(p.store)} ${stockBadge(p)}</div></div>
       <div class="price">${fmt(p.price)}</div></div>`;
   }
@@ -84,8 +89,18 @@ function confidenceSummary(build) {
   return `stock ${c.confirmed}/${c.parts} confirmed · delivery ${c.deliveryRows.every((d) => d.verified) ? "published rules" : "partly estimated"}${dealsRow && dealsRow.status !== "no limited deals" ? ` · 🏷️ ${dealsRow.status}` : ""} · final total not confirmed`;
 }
 
-function purchasingHtml(budget, useCase, result) {
-  const { options, unavailable } = purchasingOptions(products, budget, useCase, result);
+function freshnessHtml() {
+  const fetched = DATA.fetchedAt || "unknown date";
+  const ageDays = DATA.fetchedAt
+    ? Math.floor((Date.now() - Date.parse(DATA.fetchedAt)) / 86400000) : null;
+  const stale = ageDays !== null && ageDays > 2
+    ? ` ⚠️ That is ${ageDays} days old — prices may have moved.` : "";
+  return `<p><small>🕒 Prices fetched ${esc(fetched)} (${esc(storeDatesText)}).${esc(stale)}
+    Confirm price and stock on the store page before buying.</small></p>`;
+}
+
+function purchasingHtml(budget, useCase, result, opts) {
+  const { options, unavailable } = purchasingOptions(products, budget, useCase, result, opts);
   if (!options.length) return "";
   const best = options[0].grand;
   const rows = options.map((o) => `<div class="part">
@@ -117,39 +132,90 @@ tabBudget.onclick = () => { tabBudget.classList.add("active"); tabParts.classLis
 tabParts.onclick = () => { tabParts.classList.add("active"); tabBudget.classList.remove("active");
   document.getElementById("partsMode").hidden = false; document.getElementById("budgetMode").hidden = true; };
 
+// Share image: clean build summary PNG drawn locally on a canvas.
+// Only listing data already on the page; site name + price date on it.
+function downloadShareImage(result, budget, useCase) {
+  const W = 1200, H = 630, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#101418"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#f5c542"; x.fillRect(0, 0, W, 10);
+  x.fillStyle = "#ffffff"; x.font = "bold 44px system-ui, sans-serif";
+  x.fillText("PC Build TN", 48, 74);
+  x.font = "28px system-ui, sans-serif"; x.fillStyle = "#cfd8e3";
+  const setup = result.build.monitor ? "complete setup (monitor included)" : "tower only";
+  x.fillText(`${USE_CASES[useCase].label} build · budget ${fmt(budget)} · ${setup}`, 48, 118);
+  let y = 176;
+  x.font = "25px system-ui, sans-serif";
+  for (const cat of [...CATEGORIES, ...(result.build.monitor ? ["monitor"] : [])]) {
+    const part = result.build[cat];
+    x.fillStyle = "#8fa3b8"; x.fillText(CAT_LABEL[cat], 48, y);
+    x.fillStyle = "#ffffff";
+    const name = part ? shortName(part.name) : (cat === "gpu" ? "Integrated graphics" : "—");
+    x.fillText(name.length > 52 ? name.slice(0, 51) + "…" : name, 240, y);
+    x.textAlign = "right";
+    x.fillText(part ? fmt(part.price) : "0 DT", W - 48, y);
+    x.textAlign = "left";
+    y += 42;
+  }
+  x.fillStyle = "#f5c542"; x.font = "bold 34px system-ui, sans-serif";
+  x.fillText(`Parts total: ${fmt(result.total)}`, 48, y + 14);
+  x.fillStyle = "#cfd8e3"; x.font = "24px system-ui, sans-serif";
+  x.fillText(`pc-build-tn.netlify.app · prices fetched ${DATA.fetchedAt || "unknown date"} · confirm stock before buying`, 48, H - 36);
+  cv.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `pc-build-tn-${useCase}-${budget}dt.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, "image/png");
+}
+
 // Budget mode
 function runBudget(pushUrl = true) {
   const rawBudget = Number(document.getElementById("budget").value);
   const budget = Number.isFinite(rawBudget) ? Math.min(50000, Math.max(0, rawBudget)) : 0;
   const rawUse = document.getElementById("useCase").value;
   const useCase = Object.hasOwn(USE_CASES, rawUse) ? rawUse : "gaming";
+  const includeMonitor = document.getElementById("includeMonitor").checked;
+  const opts = { includeMonitor };
   const el = document.getElementById("budgetResult");
   if (pushUrl && window.history?.replaceState) {
-    const q = `?budget=${encodeURIComponent(budget)}&use=${encodeURIComponent(useCase)}`;
+    const q = `?budget=${encodeURIComponent(budget)}&use=${encodeURIComponent(useCase)}${includeMonitor ? "&setup=1" : ""}`;
     window.history.replaceState(null, "", window.location.pathname + q);
   }
   const shareUrl = window.location.href.split("?")[0]
-    + `?budget=${encodeURIComponent(budget)}&use=${encodeURIComponent(useCase)}`;
-  const shareText = `PC Build TN: ${USE_CASES[useCase].label} build for ${fmt(budget)} — ${shareUrl}`;
+    + `?budget=${encodeURIComponent(budget)}&use=${encodeURIComponent(useCase)}${includeMonitor ? "&setup=1" : ""}`;
+  const shareText = `PC Build TN: ${USE_CASES[useCase].label} build for ${fmt(budget)}${includeMonitor ? " (complete setup with monitor)" : ""} — ${shareUrl}`;
   const shareHtml = `<div class="share">
     <button id="copyLink" type="button">🔗 Copy link</button>
+    <button id="shareImage" type="button">🖼️ Download build image</button>
     <a class="share-wa" target="_blank" rel="noopener"
        href="https://wa.me/?text=${encodeURIComponent(shareText)}">💬 WhatsApp</a></div>`;
-  const result = bestBuild(products, budget, useCase);
+  const result = bestBuild(products, budget, useCase, opts);
   if (!result) {
-    const min = cheapestBuild(products, useCase);
-    el.innerHTML = `<div class="issue error">No compatible build fits ${fmt(budget)} with current listed prices.`
+    const min = cheapestBuild(products, useCase, opts);
+    const noMonitor = includeMonitor && !products.some((p) => p.category === "monitor" && p.inStock !== false && !p.suspicious)
+      ? " No monitor listings are available in the current price data yet, so a complete setup cannot be priced honestly right now." : "";
+    el.innerHTML = `<div class="issue error">No compatible ${includeMonitor ? "complete setup" : "build"} fits ${fmt(budget)} with current listed prices.${esc(noMonitor)}`
       + (min ? ` Cheapest ${esc(USE_CASES[useCase].label.toLowerCase())} build right now: <b>~${fmt(min.total)}</b>.` : "")
       + `</div>` + shareHtml;
   } else {
-    const split = CATEGORIES.filter((c) => result.build[c])
+    const split = [...CATEGORIES, "monitor"].filter((c) => result.build[c])
       .map((c) => `${CAT_LABEL[c]} ${Math.round(result.build[c].price / result.total * 100)}%`).join(" · ");
     el.innerHTML = `<div class="issue ok">⚖️ <b>${esc(USE_CASES[useCase].label)} balance:</b> ${esc(USE_CASES[useCase].explain)}<br><small>Budget split: ${esc(split)}</small></div>`
       + buildTable(result.build)
       + `<div class="total">Parts total: ${fmt(result.total)} <small>(budget ${fmt(budget)}, left ${fmt(budget - result.total)} before delivery)</small></div>`
-      + purchasingHtml(budget, useCase, result) + confidenceHtml(result.build)
+      + freshnessHtml()
+      + purchasingHtml(budget, useCase, result, opts) + confidenceHtml(result.build)
       + issuesHtml(result.build) + shareHtml;
   }
+  const imgBtn = document.getElementById("shareImage");
+  if (imgBtn) imgBtn.onclick = () => {
+    if (result) downloadShareImage(result, budget, useCase);
+    else imgBtn.textContent = "No build to share yet";
+  };
   const copyBtn = document.getElementById("copyLink");
   if (copyBtn) copyBtn.onclick = async () => {
     try { await navigator.clipboard.writeText(shareUrl); copyBtn.textContent = "✓ Copied"; }
@@ -184,8 +250,9 @@ function renderParts() {
 
 // Default result on load; URL params (?budget=&use=) win over defaults.
 (function init() {
-  const { budget, use } = parseShareParams(window.location.search);
+  const { budget, use, setup } = parseShareParams(window.location.search);
   if (budget >= 800) document.getElementById("budget").value = budget;
   if (use) document.getElementById("useCase").value = use;
+  if (setup) document.getElementById("includeMonitor").checked = true;
   runBudget(false);
 })();
