@@ -299,7 +299,11 @@ const monitors = [
   { id: "monCheap", category: "monitor", name: "Ecran Poison 24\"", price: 40,
     store: "Wiki", inStock: true, modelKey: "monCheap", perf: 35, sizeInches: 24 },
 ];
-const withMon = [...P, ...monitors];
+// Strip real monitors from live data so fixtures are the only monitors;
+// otherwise "no monitor data" and cheapest-monitor assertions break once
+// the scrape actually contains monitors (broke 2026-12-20 scheduled run).
+const PnoMon = P.filter((p) => p.category !== "monitor");
+const withMon = [...PnoMon, ...monitors];
 const setup = E.bestBuild(withMon, 3000, "gaming", { includeMonitor: true });
 assert(setup && setup.build.monitor && setup.total <= 3000,
   `complete setup fits 3000 incl. monitor (total ${setup?.total}, monitor ${setup?.build.monitor?.price}DT)`);
@@ -307,13 +311,13 @@ assert(setup && setup.build.monitor.id !== "monOut" && setup.build.monitor.id !=
   "en-arrivage and poisoned monitors excluded from complete setup");
 assert(setup && E.totalPrice(setup.build) === setup.total,
   "totalPrice includes monitor");
-assert(E.bestBuild(P, 3000, "gaming", { includeMonitor: true }) === null,
+assert(E.bestBuild(PnoMon, 3000, "gaming", { includeMonitor: true }) === null,
   "no monitor data -> no complete setup (never invented)");
 const towerOnly = E.bestBuild(withMon, 3000, "gaming");
 assert(towerOnly && !towerOnly.build.monitor, "tower mode unchanged by monitor data");
 const minSetup = E.cheapestBuild(withMon, "gaming", { includeMonitor: true });
 assert(minSetup && minSetup.build.monitor.price === 449
-  && minSetup.total === E.cheapestBuild(P, "gaming").total + 449,
+  && minSetup.total === E.cheapestBuild(PnoMon, "gaming").total + 449,
   `cheapest complete setup = cheapest tower + cheapest usable monitor (${minSetup?.total})`);
 const setupPurch = E.purchasingOptions(withMon, 3000, "gaming", setup, { includeMonitor: true });
 assert(setupPurch.options.every((o) => o.build.monitor),
