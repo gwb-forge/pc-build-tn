@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-20",
+ "fetchedAt": "2026-12-21",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-20",
-  "Tunisianet": "2026-12-20",
-  "Wiki": "2026-12-20",
-  "SBS": "2026-12-20",
-  "MegaPC": "2026-12-20"
+  "Spacenet": "2026-12-21",
+  "Tunisianet": "2026-12-21",
+  "Wiki": "2026-12-21",
+  "SBS": "2026-12-21",
+  "MegaPC": "2026-12-21"
  },
  "products": [
   {
@@ -2659,6 +2659,20 @@
    "id": "p177"
   },
   {
+   "name": "Refroidisseur Processeur DeepCool GAMMAXX AG400 / Noir",
+   "price": 79.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/refroidisseur-ventilateur-boitier/102203-refroidisseur-processeur-deepcool-gammaxx-ag400-noir.html",
+   "category": "cooler",
+   "inStock": null,
+   "modelKey": "refroidisseur-processeur-deepcool-gammaxx-ag400-noir",
+   "perf": 45,
+   "sockets": [],
+   "coolerType": "air",
+   "firstSeen": "2026-12-21",
+   "id": "p178"
+  },
+  {
    "name": "Refroidisseur d'air pour processeur DeepCool GAMMAXX GTE V2 / LGA1851-AM5 / Noir",
    "price": 79.0,
    "store": "Tunisianet",
@@ -2672,7 +2686,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p178"
+   "id": "p179"
   },
   {
    "name": "Refroidisseur Processeur Redragon Arctic CC-1014 Noir",
@@ -2686,7 +2700,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p179"
+   "id": "p180"
   },
   {
    "name": "Refroidisseur de processeur Thermalright Assassin X 120 Refined SE ARGB / Blanc",
@@ -2700,7 +2714,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p180"
+   "id": "p181"
   },
   {
    "name": "Refroidisseur Processeur COOLER MASTER Hyper 212 3DHP Black Edition",
@@ -2714,7 +2728,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p181"
+   "id": "p182"
   },
   {
    "name": "Refroidisseur De Processeur COOLER MASTER Hyper 212 3DHP / LGA1851 / AM5 / ARGB / Noir",
@@ -2730,7 +2744,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p182"
+   "id": "p183"
   },
   {
    "name": "Refroidisseur Processeur Redragon CC-1013 ARGB Noir",
@@ -2744,21 +2758,21 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p183"
+   "id": "p184"
   },
   {
-   "name": "Refroidisseur d'air pour processeur DeepCool AK400 DIGITAL SE / Noir",
-   "price": 109.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/refroidisseur-ventilateur-boitier/98204-refroidisseur-d-air-pour-processeur-deepcool-ak400-digital-se-noir.html",
+   "name": "Refroidisseur Processeur Hyper 212 3DHP ARGB Black Edition",
+   "price": 99.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/refroidissement-cpu-tunisie/refroidisseur-processeur-hyper-212-3dhp-argb-black-edition-tunisie",
    "category": "cooler",
    "inStock": null,
-   "modelKey": "refroidisseur-d-air-pour-processeur-deepcool-ak400-digital-se-noir",
+   "modelKey": "refroidisseur-processeur-hyper-212-3dhp-argb-black-edition",
    "perf": 45,
    "sockets": [],
    "coolerType": "air",
-   "firstSeen": "2026-12-18",
-   "id": "p184"
+   "firstSeen": "2026-12-21",
+   "id": "p185"
   },
   {
    "name": "Refroidisseur de Processeur Raidmax AM1204W ARGB | Ventilateur 120mm | Heatpipe | RGB | PWM | MEGA PC | GIGA TECH | TUNISIE",
@@ -2772,7 +2786,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-18",
-   "id": "p185"
+   "id": "p186"
   },
   {
    "name": "Refroidisseur De Processeur Arctic Freezer 36 / LGA1851-LGA1700 / AM5-AM4 / Noir",
@@ -2790,7 +2804,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p186"
+   "id": "p187"
   },
   {
    "name": "Refroidisseur Aqirys 120 AIO LGA1700 ARGB Noir",
@@ -2805,24 +2819,6 @@
     "LGA1700"
    ],
    "coolerType": "liquid",
-   "firstSeen": "2026-12-17",
-   "id": "p187"
-  },
-  {
-   "name": "Refroidisseur De Processeur Arctic Freezer 36 Co / LGA1700-LGA1851 / AM5-AM4 / Noir",
-   "price": 159.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/refroidisseur-ventilateur-boitier/87455-refroidisseur-de-processeur-arctic-freezer-36-co-lga1700-lga1851am5-am4.html",
-   "category": "cooler",
-   "inStock": null,
-   "modelKey": "refroidisseur-de-processeur-arctic-freezer-36-co-lga1700-lga1851-am5-am4-noir",
-   "perf": 45,
-   "sockets": [
-    "AM4",
-    "AM5",
-    "LGA1700"
-   ],
-   "coolerType": "air",
    "firstSeen": "2026-12-17",
    "id": "p188"
   },
@@ -2855,22 +2851,6 @@
    "id": "p190"
   },
   {
-   "name": "Ecran Gamer - REDRAGON THUGGA II 21.5\" 120Hz VA LED FHD",
-   "price": 209.0,
-   "store": "SBS",
-   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-redragon-thugga-ii-215-120hz-va-led-fhd-tunisie",
-   "category": "monitor",
-   "inStock": null,
-   "modelKey": "ecran-gamer-redragon-thugga-ii-21-5-120hz-va-led-fhd",
-   "perf": 45,
-   "sizeInches": 21.5,
-   "refreshHz": 120,
-   "resolution": "FHD",
-   "panel": "VA",
-   "firstSeen": "2026-12-19",
-   "id": "p191"
-  },
-  {
    "name": "Ecran Gamer - REDRAGON NEAPOLIS 23.8\" 100HZ",
    "price": 239.0,
    "store": "SBS",
@@ -2884,7 +2864,7 @@
    "resolution": null,
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p192"
+   "id": "p191"
   },
   {
    "name": "ASUS VY229HF – Ecran 22″ FHD IPS 100Hz",
@@ -2900,7 +2880,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p193"
+   "id": "p192"
   },
   {
    "name": "ECRAN XIAOMI A24i EU 23.8'' FHD 100Hz IPS 6ms GTG HDMI/DP / NOIR",
@@ -2916,7 +2896,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p194"
+   "id": "p193"
   },
   {
    "name": "Ecran LG 24″ 100Hz FHD AMD FREESYNC 24MR400",
@@ -2934,7 +2914,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p195"
+   "id": "p194"
   },
   {
    "name": "Ecran Gaming LG Ulragear 24G411B 24\" FHD 144Hz IPS Noir",
@@ -2950,7 +2930,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p196"
+   "id": "p195"
   },
   {
    "name": "Écran UNIVIEW MW-LC27-E 27″ Full HD 100Hz Noir",
@@ -2968,7 +2948,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p197"
+   "id": "p196"
   },
   {
    "name": "Ecran Asus TUF Gaming VG249QE5A 23.8\" FHD IPS 144Hz Noir",
@@ -2984,7 +2964,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p198"
+   "id": "p197"
   },
   {
    "name": "Écran Redragon Hanmon GMW2581SE 24.5\" FHD 240Hz IPS Noir",
@@ -3000,7 +2980,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p199"
+   "id": "p198"
   },
   {
    "name": "Asus VA249HG Ecran 23.8″ Full HD IPS 120Hz",
@@ -3018,7 +2998,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p200"
+   "id": "p199"
   },
   {
    "name": "Ecran Gamer - REDRAGON HANMON 24.5\" IPS 240HZ FHD",
@@ -3034,7 +3014,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p201"
+   "id": "p200"
   },
   {
    "name": "Ecran Gamer - REDRAGON MEMPHIS II 27\" 120HZ IPS",
@@ -3050,7 +3030,7 @@
    "resolution": null,
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p202"
+   "id": "p201"
   },
   {
    "name": "Dell E2225HS – Écran 21.5″ Full HD VA 75Hz",
@@ -3066,7 +3046,7 @@
    "resolution": "FHD",
    "panel": "VA",
    "firstSeen": "2026-12-19",
-   "id": "p203"
+   "id": "p202"
   },
   {
    "name": "Ecran Gamer Aero AE27EFI 27\" FHD 144Hz IPS Noir",
@@ -3082,7 +3062,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p204"
+   "id": "p203"
   },
   {
    "name": "Ecran Samsung S30GD 24\" Full HD 100Hz IPS Noir",
@@ -3098,7 +3078,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p205"
+   "id": "p204"
   },
   {
    "name": "MSI MAG 255F E20 – Ecran Gamer 24.5″ Full HD 200Hz",
@@ -3114,7 +3094,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p206"
+   "id": "p205"
   },
   {
    "name": "Ecran Gamer - AOC 24G2SE 23.8\" AdaptiveSync 1MS / 165Hz",
@@ -3130,7 +3110,7 @@
    "resolution": null,
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p207"
+   "id": "p206"
   },
   {
    "name": "Ecran Gaming REDRAGON AMBER III 27″ FHD INCURVÉ 200Hz",
@@ -3146,7 +3126,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p208"
+   "id": "p207"
   },
   {
    "name": "Ecran Gamer - BenQ MOBIUZ EX2510 25'' FHD IPS 1ms 144Hz",
@@ -3162,7 +3142,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p209"
+   "id": "p208"
   },
   {
    "name": "Ecran Redragon Leptis 27\" 2K QHD 75Hz IPS Noir",
@@ -3178,7 +3158,7 @@
    "resolution": "QHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p210"
+   "id": "p209"
   },
   {
    "name": "Écran Gamer Gigabyte 27\" GS27QCA QHD 180Hz Curved au meilleur prix en Tunisie 🎮 | Moniteur incurvé ultra-fluide | MEGA PC | GIGA TECH |",
@@ -3194,7 +3174,7 @@
    "resolution": "QHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p211"
+   "id": "p210"
   },
   {
    "name": "Écran HP Série 5 PRO 524pn 24'' WUXGA IPS / 5ms GtG / 100Hz / Noir",
@@ -3210,7 +3190,7 @@
    "resolution": null,
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p212"
+   "id": "p211"
   },
   {
    "name": "ASUS TUF VG249QM1A – Ecran Gamer-24 pouces – FHD -270Hz",
@@ -3226,7 +3206,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p213"
+   "id": "p212"
   },
   {
    "name": "Écran Gaming LG 32MR50C 32″ Curved FHD 100 Hz Noir 🖥️ | Dalle VA – 1920x1080 – HDMI/VGA | Meilleur Prix Tunisie 2025 | MEGA PC | GIGA TECH",
@@ -3242,6 +3222,22 @@
    "resolution": "FHD",
    "panel": "VA",
    "firstSeen": "2026-12-19",
+   "id": "p213"
+  },
+  {
+   "name": "Ecran Gamer - AOC 27\" LED - C27G1",
+   "price": 929.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-aoc-27-led-c27g1-tunisie",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-gamer-aoc-27-led-c27g1",
+   "perf": 35,
+   "sizeInches": 27.0,
+   "refreshHz": null,
+   "resolution": null,
+   "panel": null,
+   "firstSeen": "2026-12-21",
    "id": "p214"
   }
  ]
