@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-21",
+ "fetchedAt": "2026-12-22",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-21",
-  "Tunisianet": "2026-12-21",
-  "Wiki": "2026-12-21",
-  "SBS": "2026-12-21",
-  "MegaPC": "2026-12-21"
+  "Spacenet": "2026-12-22",
+  "Tunisianet": "2026-12-22",
+  "Wiki": "2026-12-22",
+  "SBS": "2026-12-22",
+  "MegaPC": "2026-12-22"
  },
  "products": [
   {
@@ -191,7 +191,7 @@
   },
   {
    "name": "Processeur AMD Ryzen 5 5600X / Box",
-   "price": 519.0,
+   "price": 499.0,
    "store": "Tunisianet",
    "url": "https://www.tunisianet.com.tn/processeur/101933-processeur-amd-ryzen-5-5600x-box.html",
    "category": "cpu",
@@ -205,6 +205,8 @@
    "tray": false,
    "coolerIncluded": true,
    "firstSeen": "2026-12-17",
+   "priceChangedAt": "2026-12-22",
+   "prevPrice": 519.0,
    "id": "p10"
   },
   {
@@ -2917,20 +2919,36 @@
    "id": "p194"
   },
   {
-   "name": "Ecran Gaming LG Ulragear 24G411B 24\" FHD 144Hz IPS Noir",
-   "price": 309.0,
+   "name": "Ecran LG U4 24\" Full HD IPS 144Hz Noir",
+   "price": 285.0,
    "store": "Spacenet",
-   "url": "https://spacenet.tn/ecrans-gaming/103639-ecran-gaming-lg-ulragear-24g411b-24-fhd-144hz-ips-noir.html",
+   "url": "https://spacenet.tn/ecrans-grand-public/105422-ecran-lg-u4-24-full-hd-ips-144hz-noir.html",
    "category": "monitor",
    "inStock": null,
-   "modelKey": "ecran-gaming-lg-ulragear-24g411b-24-fhd-144hz-ips-noir",
+   "modelKey": "ecran-lg-u4-24-full-hd-ips-144hz-noir",
    "perf": 50,
    "sizeInches": 24.0,
    "refreshHz": 144,
    "resolution": "FHD",
    "panel": "IPS",
-   "firstSeen": "2026-12-19",
+   "firstSeen": "2026-12-22",
    "id": "p195"
+  },
+  {
+   "name": "Écran Gaming LG UltraGear 24G411B-B 24\" / Full HD IPS / 144Hz 1ms / Noir",
+   "price": 309.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/ecran-pc-tunisie/102225-ecran-gaming-lg-ultragear-24g411b-b-24-full-hd-ips-144hz-1ms-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "cran-gaming-lg-ultragear-24g411b-b-24-full-hd-ips-144hz-1ms-noir",
+   "perf": 50,
+   "sizeInches": 24.0,
+   "refreshHz": 144,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-22",
+   "id": "p196"
   },
   {
    "name": "Écran UNIVIEW MW-LC27-E 27″ Full HD 100Hz Noir",
@@ -2938,7 +2956,7 @@
    "store": "Wiki",
    "url": "https://wiki.tn/ecran-uniview-mw-lc27-e-27-full-hd-100hz-noir/",
    "category": "monitor",
-   "inStock": true,
+   "inStock": false,
    "oldPrice": 349.0,
    "promo": true,
    "modelKey": "cran-uniview-mw-lc27-e-27-full-hd-100hz-noir",
@@ -2948,7 +2966,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p196"
+   "id": "p197"
   },
   {
    "name": "Ecran Asus TUF Gaming VG249QE5A 23.8\" FHD IPS 144Hz Noir",
@@ -2964,7 +2982,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p197"
+   "id": "p198"
   },
   {
    "name": "Écran Redragon Hanmon GMW2581SE 24.5\" FHD 240Hz IPS Noir",
@@ -2980,7 +2998,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p198"
+   "id": "p199"
   },
   {
    "name": "Asus VA249HG Ecran 23.8″ Full HD IPS 120Hz",
@@ -2998,7 +3016,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p199"
+   "id": "p200"
   },
   {
    "name": "Ecran Gamer - REDRAGON HANMON 24.5\" IPS 240HZ FHD",
@@ -3014,7 +3032,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p200"
+   "id": "p201"
   },
   {
    "name": "Ecran Gamer - REDRAGON MEMPHIS II 27\" 120HZ IPS",
@@ -3030,23 +3048,25 @@
    "resolution": null,
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p201"
+   "id": "p202"
   },
   {
-   "name": "Dell E2225HS – Écran 21.5″ Full HD VA 75Hz",
-   "price": 334.9,
+   "name": "Dell E2225HS – Écran 21.5″ Full HD VA 60Hz",
+   "price": 335.0,
    "store": "Wiki",
    "url": "https://wiki.tn/dell-e2225hs-ecran-21-5-full-hd-va-75hz/",
    "category": "monitor",
    "inStock": true,
-   "modelKey": "dell-e2225hs-cran-21-5-full-hd-va-75hz",
+   "modelKey": "dell-e2225hs-cran-21-5-full-hd-va-60hz",
    "perf": 35,
    "sizeInches": 21.5,
-   "refreshHz": 75,
+   "refreshHz": 60,
    "resolution": "FHD",
    "panel": "VA",
    "firstSeen": "2026-12-19",
-   "id": "p202"
+   "priceChangedAt": "2026-12-22",
+   "prevPrice": 334.9,
+   "id": "p203"
   },
   {
    "name": "Ecran Gamer Aero AE27EFI 27\" FHD 144Hz IPS Noir",
@@ -3062,7 +3082,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p203"
+   "id": "p204"
   },
   {
    "name": "Ecran Samsung S30GD 24\" Full HD 100Hz IPS Noir",
@@ -3078,7 +3098,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p204"
+   "id": "p205"
   },
   {
    "name": "MSI MAG 255F E20 – Ecran Gamer 24.5″ Full HD 200Hz",
@@ -3094,7 +3114,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p205"
+   "id": "p206"
   },
   {
    "name": "Ecran Gamer - AOC 24G2SE 23.8\" AdaptiveSync 1MS / 165Hz",
@@ -3110,7 +3130,7 @@
    "resolution": null,
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p206"
+   "id": "p207"
   },
   {
    "name": "Ecran Gaming REDRAGON AMBER III 27″ FHD INCURVÉ 200Hz",
@@ -3126,7 +3146,23 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p207"
+   "id": "p208"
+  },
+  {
+   "name": "Écran Gaming LG UltraGear 27G411B-B 27\" / Full HD IPS / 144Hz 1ms / Noir",
+   "price": 409.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/ecran-pc-tunisie/102227-ecran-gaming-lg-ultragear-27g411b-b-27-full-hd-ips-144hz-1ms-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "cran-gaming-lg-ultragear-27g411b-b-27-full-hd-ips-144hz-1ms-noir",
+   "perf": 55,
+   "sizeInches": 27.0,
+   "refreshHz": 144,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-22",
+   "id": "p209"
   },
   {
    "name": "Ecran Gamer - BenQ MOBIUZ EX2510 25'' FHD IPS 1ms 144Hz",
@@ -3142,7 +3178,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p208"
+   "id": "p210"
   },
   {
    "name": "Ecran Redragon Leptis 27\" 2K QHD 75Hz IPS Noir",
@@ -3158,7 +3194,7 @@
    "resolution": "QHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p209"
+   "id": "p211"
   },
   {
    "name": "Écran Gamer Gigabyte 27\" GS27QCA QHD 180Hz Curved au meilleur prix en Tunisie 🎮 | Moniteur incurvé ultra-fluide | MEGA PC | GIGA TECH |",
@@ -3174,7 +3210,7 @@
    "resolution": "QHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p210"
+   "id": "p212"
   },
   {
    "name": "Écran HP Série 5 PRO 524pn 24'' WUXGA IPS / 5ms GtG / 100Hz / Noir",
@@ -3190,7 +3226,7 @@
    "resolution": null,
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p211"
+   "id": "p213"
   },
   {
    "name": "ASUS TUF VG249QM1A – Ecran Gamer-24 pouces – FHD -270Hz",
@@ -3206,38 +3242,6 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p212"
-  },
-  {
-   "name": "Écran Gaming LG 32MR50C 32″ Curved FHD 100 Hz Noir 🖥️ | Dalle VA – 1920x1080 – HDMI/VGA | Meilleur Prix Tunisie 2025 | MEGA PC | GIGA TECH",
-   "price": 849.0,
-   "store": "MegaPC",
-   "url": "https://megapc.tn/shop/product/Ecran-Gaming-LG-32MR50C-32-Curved-FHD-100-Hz-Noir-Dalle-VA",
-   "category": "monitor",
-   "inStock": true,
-   "modelKey": "cran-gaming-lg-32mr50c-32-curved-fhd-100-hz-noir-dalle-va-1920x1080-hdmi-vga-meilleur-prix-tunisie-2025-mega-pc-giga-tech",
-   "perf": 40,
-   "sizeInches": 32.0,
-   "refreshHz": 100,
-   "resolution": "FHD",
-   "panel": "VA",
-   "firstSeen": "2026-12-19",
-   "id": "p213"
-  },
-  {
-   "name": "Ecran Gamer - AOC 27\" LED - C27G1",
-   "price": 929.0,
-   "store": "SBS",
-   "url": "https://www.sbsinformatique.com/moniteurs-tunisie/ecran-gamer-aoc-27-led-c27g1-tunisie",
-   "category": "monitor",
-   "inStock": null,
-   "modelKey": "ecran-gamer-aoc-27-led-c27g1",
-   "perf": 35,
-   "sizeInches": 27.0,
-   "refreshHz": null,
-   "resolution": null,
-   "panel": null,
-   "firstSeen": "2026-12-21",
    "id": "p214"
   }
  ]
