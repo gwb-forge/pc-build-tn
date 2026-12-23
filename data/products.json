@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-22",
+ "fetchedAt": "2026-12-23",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-22",
-  "Tunisianet": "2026-12-22",
-  "Wiki": "2026-12-22",
-  "SBS": "2026-12-22",
-  "MegaPC": "2026-12-22"
+  "Spacenet": "2026-12-23",
+  "Tunisianet": "2026-12-23",
+  "Wiki": "2026-12-23",
+  "SBS": "2026-12-23",
+  "MegaPC": "2026-12-23"
  },
  "products": [
   {
@@ -1185,7 +1185,7 @@
   },
   {
    "name": "Barrette Mémoire Kingston 32Go DDR5 5600MHz DIMM",
-   "price": 1499.0,
+   "price": 1799.0,
    "store": "Spacenet",
    "url": "https://spacenet.tn/barrette-memoire/95241-barrette-memoire-kingston-32go-ddr5-5600mhz-dimm.html",
    "category": "ram",
@@ -1198,6 +1198,8 @@
    "dualChannel": false,
    "perf": 85,
    "firstSeen": "2026-12-17",
+   "priceChangedAt": "2026-12-23",
+   "prevPrice": 1499.0,
    "id": "p70"
   },
   {
@@ -1420,7 +1422,7 @@
    "store": "MegaPC",
    "url": "https://megapc.tn/shop/product/GIGABYTE-RTX-5060-Ti-AERO-OC-8G",
    "category": "gpu",
-   "inStock": true,
+   "inStock": false,
    "modelKey": "rtx5060ti",
    "tdp": 180,
    "perf": 84,
@@ -1573,6 +1575,21 @@
    "id": "p98"
   },
   {
+   "name": "Disque Dur SSD Interne Simorchip 320 Pro 512Go PCIe Gen 3x4 NVMe",
+   "price": 309.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/disque-dur-ssd-tunisie/105105-disque-dur-ssd-interne-simorchip-320-pro-512go-pcie-gen-3x4-nvme.html",
+   "category": "ssd",
+   "inStock": null,
+   "modelKey": "disque-dur-ssd-interne-simorchip-320-pro-512go-pcie-gen-3x4-nvme",
+   "capacityGB": 512,
+   "perf": 50,
+   "firstSeen": "2026-12-17",
+   "priceChangedAt": "2026-12-23",
+   "prevPrice": 319.0,
+   "id": "p99"
+  },
+  {
    "name": "Disque Dur Interne SSD Verbatim Vi3000 512Go NVMe M.2 2280",
    "price": 319.0,
    "store": "Spacenet",
@@ -1586,19 +1603,6 @@
    "perf": 50,
    "firstSeen": "2026-12-17",
    "promoStart": "2026-11-23",
-   "id": "p99"
-  },
-  {
-   "name": "Disque Dur SSD Interne Simorchip 320 Pro 512Go PCIe Gen 3x4 NVMe",
-   "price": 319.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/disque-dur-ssd-tunisie/105105-disque-dur-ssd-interne-simorchip-320-pro-512go-pcie-gen-3x4-nvme.html",
-   "category": "ssd",
-   "inStock": null,
-   "modelKey": "disque-dur-ssd-interne-simorchip-320-pro-512go-pcie-gen-3x4-nvme",
-   "capacityGB": 512,
-   "perf": 50,
-   "firstSeen": "2026-12-17",
    "id": "p100"
   },
   {
@@ -2372,16 +2376,16 @@
    "id": "p157"
   },
   {
-   "name": "Boitier Gamer Abkoncore H250X - Noir",
-   "price": 169.0,
+   "name": "Boitier Gamer AeroCool Hive-G-BK-V1 Noir",
+   "price": 179.0,
    "store": "Spacenet",
-   "url": "https://spacenet.tn/boitier/45181-boitier-gamer-abkoncore-h250x-noir.html",
+   "url": "https://spacenet.tn/boitier/42189-boitier-gamer-aerocool-hive-g-bk-v1-noir.html",
    "category": "case",
    "inStock": null,
-   "modelKey": "boitier-gamer-abkoncore-h250x-noir",
+   "modelKey": "boitier-gamer-aerocool-hive-g-bk-v1-noir",
    "perf": 40,
    "formFactors": [],
-   "firstSeen": "2026-12-17",
+   "firstSeen": "2026-12-23",
    "id": "p158"
   },
   {
@@ -2661,20 +2665,6 @@
    "id": "p177"
   },
   {
-   "name": "Refroidisseur Processeur DeepCool GAMMAXX AG400 / Noir",
-   "price": 79.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/refroidisseur-ventilateur-boitier/102203-refroidisseur-processeur-deepcool-gammaxx-ag400-noir.html",
-   "category": "cooler",
-   "inStock": null,
-   "modelKey": "refroidisseur-processeur-deepcool-gammaxx-ag400-noir",
-   "perf": 45,
-   "sockets": [],
-   "coolerType": "air",
-   "firstSeen": "2026-12-21",
-   "id": "p178"
-  },
-  {
    "name": "Refroidisseur d'air pour processeur DeepCool GAMMAXX GTE V2 / LGA1851-AM5 / Noir",
    "price": 79.0,
    "store": "Tunisianet",
@@ -2688,7 +2678,7 @@
    ],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p179"
+   "id": "p178"
   },
   {
    "name": "Refroidisseur Processeur Redragon Arctic CC-1014 Noir",
@@ -2702,7 +2692,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p180"
+   "id": "p179"
   },
   {
    "name": "Refroidisseur de processeur Thermalright Assassin X 120 Refined SE ARGB / Blanc",
@@ -2716,7 +2706,7 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
-   "id": "p181"
+   "id": "p180"
   },
   {
    "name": "Refroidisseur Processeur COOLER MASTER Hyper 212 3DHP Black Edition",
@@ -2730,6 +2720,22 @@
    "sockets": [],
    "coolerType": "air",
    "firstSeen": "2026-12-17",
+   "id": "p181"
+  },
+  {
+   "name": "Refroidisseur Processeur DeepCool GAMMAXX AG400 / Noir",
+   "price": 89.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/refroidisseur-ventilateur-boitier/102203-refroidisseur-processeur-deepcool-gammaxx-ag400-noir.html",
+   "category": "cooler",
+   "inStock": null,
+   "modelKey": "refroidisseur-processeur-deepcool-gammaxx-ag400-noir",
+   "perf": 45,
+   "sockets": [],
+   "coolerType": "air",
+   "firstSeen": "2026-12-21",
+   "priceChangedAt": "2026-12-23",
+   "prevPrice": 79.0,
    "id": "p182"
   },
   {
