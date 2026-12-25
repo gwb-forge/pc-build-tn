@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-24",
+ "fetchedAt": "2026-12-25",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-24",
-  "Tunisianet": "2026-12-24",
-  "Wiki": "2026-12-24",
-  "SBS": "2026-12-24",
-  "MegaPC": "2026-12-24"
+  "Spacenet": "2026-12-25",
+  "Tunisianet": "2026-12-25",
+  "Wiki": "2026-12-25",
+  "SBS": "2026-12-25",
+  "MegaPC": "2026-12-25"
  },
  "products": [
   {
@@ -28,7 +28,7 @@
    "id": "p0"
   },
   {
-   "name": "Processeur de bureau AMD Ryzen 5 5500 6 cœurs 3,6 GHz AM4-MPK",
+   "name": "Processeur de bureau AMD Ryzen 5 5500 6 cœurs 3,6 GHz AM4 / Box",
    "price": 319.0,
    "store": "Tunisianet",
    "url": "https://www.tunisianet.com.tn/processeur/93884-processeur-de-bureau-amd-ryzen-5-5500-6-coeurs-36-ghz-am4-mpk.html",
@@ -41,7 +41,7 @@
    "perf": 54,
    "igpu": false,
    "tray": false,
-   "coolerIncluded": null,
+   "coolerIncluded": true,
    "firstSeen": "2026-12-17",
    "id": "p1"
   },
@@ -1347,6 +1347,19 @@
    "id": "p81"
   },
   {
+   "name": "Carte graphique MSI GeForce RTX 3050 VENTUS 2X XS OC / 8 Go GDDR6",
+   "price": 1499.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/67958-carte-graphique-msi-geforce-rtx-3050-ventus-2x-xs-oc-8-go-gddr6.html",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx3050-8gb",
+   "tdp": 130,
+   "perf": 42,
+   "firstSeen": "2026-12-25",
+   "id": "p82"
+  },
+  {
    "name": "Carte Graphique MSI RTX 4060 Ti VENTUS 2X 16G OC",
    "price": 1650.0,
    "store": "Wiki",
@@ -1362,7 +1375,7 @@
    "priceChangedAt": "2026-12-18",
    "prevPrice": 1799.0,
    "availability": "arrivage",
-   "id": "p82"
+   "id": "p83"
   },
   {
    "name": "Carte graphique Gigabyte GeForce RTX 5050 WINDFORCE OC / 8 Go GDDR6",
@@ -1375,7 +1388,7 @@
    "tdp": 130,
    "perf": 62,
    "firstSeen": "2026-12-19",
-   "id": "p83"
+   "id": "p84"
   },
   {
    "name": "Carte graphique PNY GeForce RTX 5060 / 8 Go GDDR7",
@@ -1388,7 +1401,7 @@
    "tdp": 145,
    "perf": 78,
    "firstSeen": "2026-12-19",
-   "id": "p84"
+   "id": "p85"
   },
   {
    "name": "ZOTAC Twin Edge – Carte Graphique Gaming Geforce RTX 5060 Ti 16G GDDR7",
@@ -1401,7 +1414,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-19",
-   "id": "p85"
+   "id": "p86"
   },
   {
    "name": "Carte Graphique -PNY GeForce RTX 3060 OC Dual Fan",
@@ -1414,7 +1427,7 @@
    "tdp": 170,
    "perf": 55,
    "firstSeen": "2026-12-19",
-   "id": "p86"
+   "id": "p87"
   },
   {
    "name": "GIGABYTE GeForce RTX 5060 Ti AERO OC 8G | 8 Go GDDR7 | PCIe 5.0 | DisplayPort 2.1b | HDMI 2.1b",
@@ -1427,7 +1440,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-17",
-   "id": "p87"
+   "id": "p88"
   },
   {
    "name": "Carte Graphique Gigabyte RTX 4070 Windforce OC 12Go",
@@ -1442,7 +1455,7 @@
    "tdp": 200,
    "perf": 90,
    "firstSeen": "2026-12-19",
-   "id": "p88"
+   "id": "p89"
   },
   {
    "name": "Carte Graphique - ASUS ProArt RTX 4060 Ti OC Edition 16GB GDDR6",
@@ -1455,7 +1468,7 @@
    "tdp": 165,
    "perf": 76,
    "firstSeen": "2026-12-17",
-   "id": "p89"
+   "id": "p90"
   },
   {
    "name": "Carte graphique MSI GeForce RTX 5060 Ti VENTUS 2X OC PLUS / 8 Go GDDR7",
@@ -1468,7 +1481,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-19",
-   "id": "p90"
+   "id": "p91"
   },
   {
    "name": "Carte Graphique MSI GeForce RTX 4070 SUPER 12G VENTUS 2X OC",
@@ -1481,7 +1494,7 @@
    "tdp": 220,
    "perf": 95,
    "firstSeen": "2026-12-19",
-   "id": "p91"
+   "id": "p92"
   },
   {
    "name": "Carte Graphique PNY GeForce RTX 5060 Ti 16Go Dual Fan",
@@ -1494,7 +1507,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-19",
-   "id": "p92"
+   "id": "p93"
   },
   {
    "name": "Carte Graphique Gaming MSI GeForce RTX 5070 12Go GDDR7 Ventus 2X OC",
@@ -1506,19 +1519,6 @@
    "modelKey": "rtx5070",
    "tdp": 250,
    "perf": 94,
-   "firstSeen": "2026-12-19",
-   "id": "p93"
-  },
-  {
-   "name": "Carte Graphique - ZOTAC GAMING GeForce RTX 5070 Ti SOLID SFF",
-   "price": 3499.0,
-   "store": "SBS",
-   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-zotac-gaming-geforce-rtx-5070-ti-solid-sff-tunisie",
-   "category": "gpu",
-   "inStock": null,
-   "modelKey": "rtx5070ti",
-   "tdp": 300,
-   "perf": 96,
    "firstSeen": "2026-12-19",
    "id": "p94"
   },
