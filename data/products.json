@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-25",
+ "fetchedAt": "2026-12-26",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-25",
-  "Tunisianet": "2026-12-25",
-  "Wiki": "2026-12-25",
-  "SBS": "2026-12-25",
-  "MegaPC": "2026-12-25"
+  "Spacenet": "2026-12-26",
+  "Tunisianet": "2026-12-26",
+  "Wiki": "2026-12-26",
+  "SBS": "2026-12-26",
+  "MegaPC": "2026-12-26"
  },
  "products": [
   {
@@ -1268,16 +1268,16 @@
    "id": "p75"
   },
   {
-   "name": "Carte Graphique Gaming MSI GeForce RTX 3050 Ventus 2X E 6Go OC",
+   "name": "Carte Graphique Gaming Inno3D GeForce RTX 3050 6Go GDDR6 Twin X2 V2",
    "price": 1089.0,
    "store": "Spacenet",
-   "url": "https://spacenet.tn/cartes-graphiques/86470-carte-graphique-gaming-msi-geforce-rtx-3050-ventus-2x-e-6go-oc.html",
+   "url": "https://spacenet.tn/cartes-graphiques/98241-carte-graphique-gaming-inno3d-geforce-rtx-3050-6go-gddr6-twin-x2-v2.html",
    "category": "gpu",
    "inStock": null,
    "modelKey": "rtx3050-6gb",
    "tdp": 70,
    "perf": 34,
-   "firstSeen": "2026-12-17",
+   "firstSeen": "2026-12-26",
    "id": "p76"
   },
   {
@@ -1510,16 +1510,16 @@
    "id": "p93"
   },
   {
-   "name": "Carte Graphique Gaming MSI GeForce RTX 5070 12Go GDDR7 Ventus 2X OC",
-   "price": 3379.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/cartes-graphiques/91465-carte-graphique-gaming-msi-geforce-rtx-5070-12go-gddr7-ventus-2x-oc.html",
+   "name": "Carte Graphique - ZOTAC GAMING GeForce RTX 5070 Ti SOLID SFF",
+   "price": 3499.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-zotac-gaming-geforce-rtx-5070-ti-solid-sff-tunisie",
    "category": "gpu",
    "inStock": null,
-   "modelKey": "rtx5070",
-   "tdp": 250,
-   "perf": 94,
-   "firstSeen": "2026-12-19",
+   "modelKey": "rtx5070ti",
+   "tdp": 300,
+   "perf": 96,
+   "firstSeen": "2026-12-26",
    "id": "p94"
   },
   {
