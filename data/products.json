@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-27",
+ "fetchedAt": "2026-12-28",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-27",
-  "Tunisianet": "2026-12-27",
-  "Wiki": "2026-12-27",
-  "SBS": "2026-12-27",
-  "MegaPC": "2026-12-27"
+  "Spacenet": "2026-12-28",
+  "Tunisianet": "2026-12-28",
+  "Wiki": "2026-12-28",
+  "SBS": "2026-12-28",
+  "MegaPC": "2026-12-28"
  },
  "products": [
   {
@@ -1443,6 +1443,19 @@
    "id": "p88"
   },
   {
+   "name": "Carte Graphique Gigabyte GeForce RTX 5060 8Go GDDR7 WINDFORCE OC",
+   "price": 2139.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/cartes-graphiques/91125-carte-graphique-gigabyte-geforce-rtx-5060-8go-gddr7-windforce-oc.html",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5060",
+   "tdp": 145,
+   "perf": 78,
+   "firstSeen": "2026-12-28",
+   "id": "p89"
+  },
+  {
    "name": "Carte Graphique Gigabyte RTX 4070 Windforce OC 12Go",
    "price": 2139.0,
    "store": "Wiki",
@@ -1455,7 +1468,7 @@
    "tdp": 200,
    "perf": 90,
    "firstSeen": "2026-12-19",
-   "id": "p89"
+   "id": "p90"
   },
   {
    "name": "Carte Graphique - ASUS ProArt RTX 4060 Ti OC Edition 16GB GDDR6",
@@ -1468,7 +1481,7 @@
    "tdp": 165,
    "perf": 76,
    "firstSeen": "2026-12-17",
-   "id": "p90"
+   "id": "p91"
   },
   {
    "name": "Carte graphique MSI GeForce RTX 5060 Ti VENTUS 2X OC PLUS / 8 Go GDDR7",
@@ -1481,7 +1494,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-19",
-   "id": "p91"
+   "id": "p92"
   },
   {
    "name": "Carte Graphique MSI GeForce RTX 4070 SUPER 12G VENTUS 2X OC",
@@ -1494,7 +1507,7 @@
    "tdp": 220,
    "perf": 95,
    "firstSeen": "2026-12-19",
-   "id": "p92"
+   "id": "p93"
   },
   {
    "name": "Carte Graphique PNY GeForce RTX 5060 Ti 16Go Dual Fan",
@@ -1507,19 +1520,6 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-19",
-   "id": "p93"
-  },
-  {
-   "name": "Carte Graphique - ZOTAC GAMING GeForce RTX 5070 Ti SOLID SFF",
-   "price": 3499.0,
-   "store": "SBS",
-   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-zotac-gaming-geforce-rtx-5070-ti-solid-sff-tunisie",
-   "category": "gpu",
-   "inStock": null,
-   "modelKey": "rtx5070ti",
-   "tdp": 300,
-   "perf": 96,
-   "firstSeen": "2026-12-26",
    "id": "p94"
   },
   {
@@ -1895,6 +1895,19 @@
    "id": "p122"
   },
   {
+   "name": "Bloc D'Alimentation BM Power Train 650W 80 Plus Bronze",
+   "price": 139.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/bloc-d-alimentation/106188-bloc-d-alimentation-bm-power-train-650w-80-plus-bronze.html",
+   "category": "psu",
+   "inStock": null,
+   "modelKey": "bloc-d-alimentation-bm-power-train-650w-80-plus-bronze",
+   "wattage": 650,
+   "perf": 65,
+   "firstSeen": "2026-12-28",
+   "id": "p123"
+  },
+  {
    "name": "Bloc d'Alimentation OCPC OCPSBZ550 550W Noir",
    "price": 139.0,
    "store": "Spacenet",
@@ -1905,7 +1918,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p123"
+   "id": "p124"
   },
   {
    "name": "ALIMENTATION - OCPC BZ550 550W - 80 Plus Bronze",
@@ -1917,19 +1930,6 @@
    "modelKey": "alimentation-ocpc-bz550-550w-80-plus-bronze",
    "wattage": 550,
    "perf": 55,
-   "firstSeen": "2026-12-17",
-   "id": "p124"
-  },
-  {
-   "name": "Bloc D'Alimentation Gamer MSI MAG A650BNL ATX 650W 80 Plus Bronze Noir",
-   "price": 149.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/bloc-d-alimentation/96088-bloc-d-alimentation-gamer-msi-mag-a650bnl-80-plus-bronze-noir.html",
-   "category": "psu",
-   "inStock": null,
-   "modelKey": "bloc-d-alimentation-gamer-msi-mag-a650bnl-atx-650w-80-plus-bronze-noir",
-   "wattage": 650,
-   "perf": 65,
    "firstSeen": "2026-12-17",
    "id": "p125"
   },
@@ -1960,6 +1960,19 @@
    "id": "p127"
   },
   {
+   "name": "Bloc D'Alimentation Gamer MSI MAG A650BNL ATX 650W 80 Plus Bronze Noir",
+   "price": 149.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/bloc-d-alimentation/96088-bloc-d-alimentation-gamer-msi-mag-a650bnl-80-plus-bronze-noir.html",
+   "category": "psu",
+   "inStock": null,
+   "modelKey": "bloc-d-alimentation-gamer-msi-mag-a650bnl-atx-650w-80-plus-bronze-noir",
+   "wattage": 650,
+   "perf": 65,
+   "firstSeen": "2026-12-17",
+   "id": "p128"
+  },
+  {
    "name": "Alimentation Aerocool LUX 550W 80 Plus Bronze RGB",
    "price": 149.0,
    "store": "Wiki",
@@ -1970,7 +1983,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p128"
+   "id": "p129"
   },
   {
    "name": "Boîte d'alimentation MSI MAG A650BNL / ATX / 80 PLUS Bronze / 650 Watts / Noir",
@@ -1983,7 +1996,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p129"
+   "id": "p130"
   },
   {
    "name": "Boite d'alimentation MSI MAG MSI MAG A650BN / ATX / 80 PLUS Bronze / 650 Watts / Noir",
@@ -1996,7 +2009,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p130"
+   "id": "p131"
   },
   {
    "name": "Boîte d'Alimentation DeepCool GamerStorm PF750X / 80+ Bronze / 750 Watts / Noir",
@@ -2009,7 +2022,7 @@
    "wattage": 750,
    "perf": 75,
    "firstSeen": "2026-12-17",
-   "id": "p131"
+   "id": "p132"
   },
   {
    "name": "ALIMENTATION - OCPC BZ650 650W - 80 Plus Bronze",
@@ -2022,7 +2035,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p132"
+   "id": "p133"
   },
   {
    "name": "Bloc d'Alimentation OCPC OCPSBZ650 650W Noir",
@@ -2035,7 +2048,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p133"
+   "id": "p134"
   },
   {
    "name": "ALIMENTATION COOLER MASTER MWE Bronze 650W V3 230V",
@@ -2048,7 +2061,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p134"
+   "id": "p135"
   },
   {
    "name": "ALIMENTATION - COOLER MASTER G GOLD 550W V2 FULL RANGE",
@@ -2061,7 +2074,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
-   "id": "p135"
+   "id": "p136"
   },
   {
    "name": "MSI MAG A650GL – Alimentation 650W 80 Plus Gold",
@@ -2074,7 +2087,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-18",
-   "id": "p136"
+   "id": "p137"
   },
   {
    "name": "GIGABYTE UD850GM PG5 V2 ICE 850W 80+ Gold – Alimentation ATX 3.1 PCIe 5.0 pour PC Gaming & RTX 40/50 | GIGABYTE UD850GM PG5 V2 ICE Alimentation 850W Gold PSU 850W ATX 3.1 Alimentation PCIe 5.0 12VHPWR",
@@ -2087,19 +2100,6 @@
    "wattage": 850,
    "perf": 80,
    "firstSeen": "2026-12-17",
-   "id": "p137"
-  },
-  {
-   "name": "Alimentation SEASONIC TX 550W 80+ GOLD FOCUS PLUS Modulaire",
-   "price": 424.0,
-   "store": "Wiki",
-   "url": "https://wiki.tn/alimentation-seasonic-tx-550w-80-gold-focus-plus-modulaire-2/",
-   "category": "psu",
-   "inStock": false,
-   "modelKey": "alimentation-seasonic-tx-550w-80-gold-focus-plus-modulaire",
-   "wattage": 550,
-   "perf": 55,
-   "firstSeen": "2026-12-18",
    "id": "p138"
   },
   {
@@ -2891,22 +2891,6 @@
    "id": "p192"
   },
   {
-   "name": "ECRAN XIAOMI A24i EU 23.8'' FHD 100Hz IPS 6ms GTG HDMI/DP / NOIR",
-   "price": 259.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/ecran-pc-tunisie/89247-ecran-xiaomi-a24i-eu-238-fhd-100hz-ips-6ms-gtg-hdmidp-noir.html",
-   "category": "monitor",
-   "inStock": null,
-   "modelKey": "ecran-xiaomi-a24i-eu-23-8-fhd-100hz-ips-6ms-gtg-hdmi-dp-noir",
-   "perf": 40,
-   "sizeInches": 23.8,
-   "refreshHz": 100,
-   "resolution": "FHD",
-   "panel": "IPS",
-   "firstSeen": "2026-12-19",
-   "id": "p193"
-  },
-  {
    "name": "Ecran LG 24″ 100Hz FHD AMD FREESYNC 24MR400",
    "price": 279.0,
    "store": "Wiki",
@@ -2922,7 +2906,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p194"
+   "id": "p193"
   },
   {
    "name": "Ecran LG U4 24\" Full HD IPS 144Hz Noir",
@@ -2938,7 +2922,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-22",
-   "id": "p195"
+   "id": "p194"
   },
   {
    "name": "Écran Gaming LG UltraGear 24G411B-B 24\" / Full HD IPS / 144Hz 1ms / Noir",
@@ -2954,7 +2938,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-22",
-   "id": "p196"
+   "id": "p195"
   },
   {
    "name": "Écran UNIVIEW MW-LC27-E 27″ Full HD 100Hz Noir",
@@ -2972,7 +2956,7 @@
    "resolution": "FHD",
    "panel": null,
    "firstSeen": "2026-12-19",
-   "id": "p197"
+   "id": "p196"
   },
   {
    "name": "Ecran Asus TUF Gaming VG249QE5A 23.8\" FHD IPS 144Hz Noir",
@@ -2988,7 +2972,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p198"
+   "id": "p197"
   },
   {
    "name": "Écran Redragon Hanmon GMW2581SE 24.5\" FHD 240Hz IPS Noir",
@@ -3004,7 +2988,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p199"
+   "id": "p198"
   },
   {
    "name": "Asus VA249HG Ecran 23.8″ Full HD IPS 120Hz",
@@ -3022,7 +3006,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p200"
+   "id": "p199"
   },
   {
    "name": "Ecran Gamer - REDRAGON HANMON 24.5\" IPS 240HZ FHD",
@@ -3038,7 +3022,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p201"
+   "id": "p200"
   },
   {
    "name": "Ecran Gamer - REDRAGON MEMPHIS II 27\" 120HZ IPS",
@@ -3054,7 +3038,7 @@
    "resolution": null,
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p202"
+   "id": "p201"
   },
   {
    "name": "Dell E2225HS – Écran 21.5″ Full HD VA 60Hz",
@@ -3072,7 +3056,7 @@
    "firstSeen": "2026-12-19",
    "priceChangedAt": "2026-12-22",
    "prevPrice": 334.9,
-   "id": "p203"
+   "id": "p202"
   },
   {
    "name": "Ecran Gamer Aero AE27EFI 27\" FHD 144Hz IPS Noir",
@@ -3088,7 +3072,7 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
-   "id": "p204"
+   "id": "p203"
   },
   {
    "name": "Ecran Samsung S30GD 24\" Full HD 100Hz IPS Noir",
@@ -3104,6 +3088,22 @@
    "resolution": "FHD",
    "panel": "IPS",
    "firstSeen": "2026-12-19",
+   "id": "p204"
+  },
+  {
+   "name": "Ecran ASUS VA24DQFS 23.8\" FHD IPS / 100Hz / 1ms MPRT / Haut-parleur / Noir",
+   "price": 359.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/ecran-pc-tunisie/94941-ecran-asus-va24dqfs-238-fhd-ips-100hz-1ms-mprt-haut-parleur-noir.html",
+   "category": "monitor",
+   "inStock": null,
+   "modelKey": "ecran-asus-va24dqfs-23-8-fhd-ips-100hz-1ms-mprt-haut-parleur-noir",
+   "perf": 40,
+   "sizeInches": 23.8,
+   "refreshHz": 100,
+   "resolution": "FHD",
+   "panel": "IPS",
+   "firstSeen": "2026-12-28",
    "id": "p205"
   },
   {
