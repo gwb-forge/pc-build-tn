@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-28",
+ "fetchedAt": "2026-12-29",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-28",
-  "Tunisianet": "2026-12-28",
-  "Wiki": "2026-12-28",
-  "SBS": "2026-12-28",
-  "MegaPC": "2026-12-28"
+  "Spacenet": "2026-12-29",
+  "Tunisianet": "2026-12-29",
+  "Wiki": "2026-12-29",
+  "SBS": "2026-12-29",
+  "MegaPC": "2026-12-29"
  },
  "products": [
   {
@@ -1632,6 +1632,19 @@
    "id": "p102"
   },
   {
+   "name": "Disque Dur SSD Interne Hiksemi Wave (P) 512Go PCIe 3.0 M.2 X4",
+   "price": 329.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/disque-dur-ssd-tunisie/81910-disque-dur-ssd-interne-hiksemi-wave-p-512go-pcie-30-m2-x4.html",
+   "category": "ssd",
+   "inStock": null,
+   "modelKey": "disque-dur-ssd-interne-hiksemi-wave-p-512go-pcie-3-0-m-2-x4",
+   "capacityGB": 512,
+   "perf": 50,
+   "firstSeen": "2026-12-29",
+   "id": "p103"
+  },
+  {
    "name": "DISQUE DUR INTERNE TWINMOS ALPHAPRO NVME 512GO SSD M.2 PCIE",
    "price": 349.0,
    "store": "SBS",
@@ -1642,7 +1655,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p103"
+   "id": "p104"
   },
   {
    "name": "NVMe RIDATA E801 PCIe M.2 SSD 512GB – Stockage Ultra-Rapide pour PC, Gaming et Stations de Travail | Stock Limité NVMe RIDATA Tunisie Best Seller SSD 512GB Tunisie SSD Pour Montage Vidéo 4K Tunisie SS",
@@ -1655,7 +1668,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p104"
+   "id": "p105"
   },
   {
    "name": "WD Green SN3000 Gen4 NVMe SSD 500GB – 5000MB/s – Disque SSD M.2 Meilleur Prix Tunisie 2025",
@@ -1668,7 +1681,7 @@
    "capacityGB": 512,
    "perf": 50,
    "firstSeen": "2026-12-17",
-   "id": "p105"
+   "id": "p106"
   },
   {
    "name": "WD Green SN3000 Gen4 NVMe SSD 1tB – Disque SSD M.2 Meilleur Prix Tunisie 2025",
@@ -1681,7 +1694,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p106"
+   "id": "p107"
   },
   {
    "name": "Disque Dur SSD TwinMOS AlphaPro 1To NVMe PCIe M.2",
@@ -1694,7 +1707,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p107"
+   "id": "p108"
   },
   {
    "name": "DISQUE DUR INTERNE NVME M.2 SSD LEXAR NM610PRO 1TB",
@@ -1707,7 +1720,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p108"
+   "id": "p109"
   },
   {
    "name": "Disque Dur Interne SSD PNY CS2241 / 1To / M.2 NVMe PCIe Gen4 x4",
@@ -1720,7 +1733,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p109"
+   "id": "p110"
   },
   {
    "name": "Disque Dur SSD Interne Goodram PX600 1 To NVMe M.2",
@@ -1733,7 +1746,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p110"
+   "id": "p111"
   },
   {
    "name": "Disque Dur SSD Adata Legend 710 1To PCIe GEN3 X4 M.2",
@@ -1749,7 +1762,7 @@
    "perf": 70,
    "firstSeen": "2026-12-17",
    "promoStart": "2026-09-17",
-   "id": "p111"
+   "id": "p112"
   },
   {
    "name": "PNY CS3040 1TB SSD M.2 NVMe PCIe Gen4 x4 – 5600 MB/s – 4300 MB/s – SSD Gaming Haute Performance",
@@ -1762,7 +1775,7 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p112"
+   "id": "p113"
   },
   {
    "name": "DISQUE SSD CORSAIR 1To M.2 NVMe Gen4",
@@ -1775,19 +1788,6 @@
    "capacityGB": 1000,
    "perf": 70,
    "firstSeen": "2026-12-17",
-   "id": "p113"
-  },
-  {
-   "name": "Disque Dur Interne WESTERN DIGITAL SN7100 1To SSD M.2 NVME R7250-W6900",
-   "price": 799.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/disques-ssd/101625-disque-dur-interne-western-digital-sn7100-1to-ssd-m2-nvme-r7250-w6900.html",
-   "category": "ssd",
-   "inStock": null,
-   "modelKey": "disque-dur-interne-western-digital-sn7100-1to-ssd-m-2-nvme-r7250-w6900",
-   "capacityGB": 1000,
-   "perf": 70,
-   "firstSeen": "2026-12-18",
    "id": "p114"
   },
   {
@@ -2204,21 +2204,6 @@
    "id": "p145"
   },
   {
-   "name": "Boitier Gamer Xigmatek Nyx 3F Mini Tour ARGB",
-   "price": 109.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boitier/55058-boitier-gamer-xigmatek-nyx-3f-mini-tour-argb.html",
-   "category": "case",
-   "inStock": null,
-   "modelKey": "boitier-gamer-xigmatek-nyx-3f-mini-tour-argb",
-   "perf": 40,
-   "formFactors": [
-    "mATX"
-   ],
-   "firstSeen": "2026-12-17",
-   "id": "p146"
-  },
-  {
    "name": "Boîtier Gaming MSI MAG FORGE M100A / Micro ATX / Noir",
    "price": 120.0,
    "store": "Tunisianet",
@@ -2231,7 +2216,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p147"
+   "id": "p146"
   },
   {
    "name": "Boîtier Gaming Spirit of Gamer Rebel XT Dark / ATX / 4X 120MM / ARGB / Noir",
@@ -2247,7 +2232,7 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
-   "id": "p148"
+   "id": "p147"
   },
   {
    "name": "Boîtier Gaming Spirit of Gamer REBEL XT ARTIC / ATX / 4X 120MM / ARGB / White",
@@ -2263,6 +2248,21 @@
     "mATX"
    ],
    "firstSeen": "2026-12-17",
+   "id": "p148"
+  },
+  {
+   "name": "Boîtier Gamer REDRAGON PAGOS 2 GC-580 M-ATX / 3 FAN ARGB / Noir",
+   "price": 125.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/boitier/72982-boitier-gamer-redragon-pagos-2-gc-580-m-atx-3-fan-argb-noir.html",
+   "category": "case",
+   "inStock": null,
+   "modelKey": "bo-tier-gamer-redragon-pagos-2-gc-580-m-atx-3-fan-argb-noir",
+   "perf": 40,
+   "formFactors": [
+    "mATX"
+   ],
+   "firstSeen": "2026-12-29",
    "id": "p149"
   },
   {
