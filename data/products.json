@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2026-12-30",
+ "fetchedAt": "2026-12-31",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2026-12-30",
-  "Tunisianet": "2026-12-30",
-  "Wiki": "2026-12-30",
-  "SBS": "2026-12-30",
-  "MegaPC": "2026-12-30"
+  "Spacenet": "2026-12-31",
+  "Tunisianet": "2026-12-31",
+  "Wiki": "2026-12-31",
+  "SBS": "2026-12-31",
+  "MegaPC": "2026-12-31"
  },
  "products": [
   {
@@ -445,6 +445,21 @@
    "id": "p23"
   },
   {
+   "name": "Carte Mère MSI Pro A520M-S DDR4 AM4",
+   "price": 189.0,
+   "store": "Spacenet",
+   "url": "https://spacenet.tn/cartes-meres/105960-carte-mere-msi-pro-a520m-s-ddr4-am4.html",
+   "category": "motherboard",
+   "inStock": null,
+   "modelKey": "msi-pro-a520ms-ddr4",
+   "socket": "AM4",
+   "ramType": "DDR4",
+   "perf": 35,
+   "formFactor": "mATX",
+   "firstSeen": "2026-12-31",
+   "id": "p24"
+  },
+  {
    "name": "Carte Mère Asus A520M-R AM4",
    "price": 189.0,
    "store": "Wiki",
@@ -457,7 +472,7 @@
    "perf": 35,
    "formFactor": "mATX",
    "firstSeen": "2026-12-17",
-   "id": "p24"
+   "id": "p25"
   },
   {
    "name": "Carte mère ASUS PRIME A520M-R / Micro-ATX / AM4 / DDR4",
@@ -472,7 +487,7 @@
    "perf": 35,
    "formFactor": "mATX",
    "firstSeen": "2026-12-17",
-   "id": "p25"
+   "id": "p26"
   },
   {
    "name": "MSI PRO A520M-S | AMD AM4 | DDR4 64 Go | M.2 PCIe 3.0 | HDMI | Micro-ATX",
@@ -487,7 +502,7 @@
    "perf": 35,
    "formFactor": "mATX",
    "firstSeen": "2026-12-18",
-   "id": "p26"
+   "id": "p27"
   },
   {
    "name": "Carte Mère MSI Pro H610M-E DDR4",
@@ -502,21 +517,6 @@
    "perf": 35,
    "formFactor": "mATX",
    "firstSeen": "2026-12-17",
-   "id": "p27"
-  },
-  {
-   "name": "Carte mère Gigabyte AMD A520M K V2 Ultra Durable / Micro ATX / AM4 / DDR4",
-   "price": 209.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/carte-mere/93322-carte-mere-gigabyte-amd-a520-ultra-durable-micro-atx-ddr4.html",
-   "category": "motherboard",
-   "inStock": null,
-   "modelKey": "gigabyte-a520mk-v2-ddr4",
-   "socket": "AM4",
-   "ramType": "DDR4",
-   "perf": 35,
-   "formFactor": "mATX",
-   "firstSeen": "2026-12-18",
    "id": "p28"
   },
   {
@@ -580,6 +580,21 @@
    "id": "p32"
   },
   {
+   "name": "Carte mère MSI B550M-A-PRO / mATX / AM4 / DDR4",
+   "price": 229.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/carte-mere/93872-carte-mere-msi-b550m-a-pro.html",
+   "category": "motherboard",
+   "inStock": null,
+   "modelKey": "msi-b550ma-pro-ddr4",
+   "socket": "AM4",
+   "ramType": "DDR4",
+   "perf": 50,
+   "formFactor": "mATX",
+   "firstSeen": "2026-12-31",
+   "id": "p33"
+  },
+  {
    "name": "Carte mère ASUS Prime H610M-K / Micro ATX / LGA1700 / DDR4",
    "price": 229.0,
    "store": "Tunisianet",
@@ -592,21 +607,6 @@
    "perf": 35,
    "formFactor": "mATX",
    "firstSeen": "2026-12-17",
-   "id": "p33"
-  },
-  {
-   "name": "Carte Mère ASUS PRIME A520M-K ARGB Micro-ATX AMD AM4",
-   "price": 229.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/cartes-meres/103775-carte-mere-asus-prime-a520m-k-argb-micro-atx-amd-am4.html",
-   "category": "motherboard",
-   "inStock": null,
-   "modelKey": "asus-prime-a520mk-argb-ddr4",
-   "socket": "AM4",
-   "ramType": "DDR4",
-   "perf": 35,
-   "formFactor": "mATX",
-   "firstSeen": "2026-12-18",
    "id": "p34"
   },
   {
@@ -1254,19 +1254,6 @@
    "id": "p74"
   },
   {
-   "name": "Carte Graphique Inno3D GeForce RTX 3050 8Go GDDR6 Twin X2",
-   "price": 1099.0,
-   "store": "Spacenet",
-   "url": "https://spacenet.tn/carte-graphique/98358-carte-graphique-inno3d-geforce-rtx-3050-8go-gddr6-twin-x2.html",
-   "category": "gpu",
-   "inStock": null,
-   "modelKey": "rtx3050-8gb",
-   "tdp": 130,
-   "perf": 42,
-   "firstSeen": "2026-12-17",
-   "id": "p75"
-  },
-  {
    "name": "Carte Graphique MSI RTX 4060 Ventus 2X Black 8G OC",
    "price": 1149.0,
    "store": "Wiki",
@@ -1278,7 +1265,7 @@
    "perf": 70,
    "firstSeen": "2026-12-17",
    "availability": "arrivage",
-   "id": "p76"
+   "id": "p75"
   },
   {
    "name": "Carte Graphique Gaming Inno3D GeForce RTX 3050 6Go GDDR6 Twin X2 V2",
@@ -1293,7 +1280,7 @@
    "firstSeen": "2026-12-26",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 1089.0,
-   "id": "p77"
+   "id": "p76"
   },
   {
    "name": "Carte graphique Gigabyte GeForce RTX 3050 WINDFORCE OC V2 / 6 Go GDDR6",
@@ -1306,7 +1293,7 @@
    "tdp": 70,
    "perf": 34,
    "firstSeen": "2026-12-17",
-   "id": "p78"
+   "id": "p77"
   },
   {
    "name": "Carte Graphique - PNY GeForce RTX 5050 8Go Dual Fan",
@@ -1319,7 +1306,7 @@
    "tdp": 130,
    "perf": 62,
    "firstSeen": "2026-12-19",
-   "id": "p79"
+   "id": "p78"
   },
   {
    "name": "ASUS Dual GeForce RTX 3050 V2 OC Edition 8GB GDDR6 | RTX 3050 | 8GB GDDR6 | 1852MHz | HDMI 2.1 | DisplayPort 1.4a",
@@ -1332,7 +1319,7 @@
    "tdp": 130,
    "perf": 42,
    "firstSeen": "2026-12-17",
-   "id": "p80"
+   "id": "p79"
   },
   {
    "name": "Carte graphique MSI GeForce RTX 3050 VENTUS 2X XS OC / 8 Go GDDR6",
@@ -1345,7 +1332,7 @@
    "tdp": 130,
    "perf": 42,
    "firstSeen": "2026-12-25",
-   "id": "p81"
+   "id": "p80"
   },
   {
    "name": "Carte Graphique MSI RTX 4060 Ti VENTUS 2X 16G OC",
@@ -1363,7 +1350,7 @@
    "priceChangedAt": "2026-12-18",
    "prevPrice": 1799.0,
    "availability": "arrivage",
-   "id": "p82"
+   "id": "p81"
   },
   {
    "name": "ZOTAC Twin Edge – Carte Graphique Gaming Geforce RTX 5060 Ti 16G GDDR7",
@@ -1376,7 +1363,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-19",
-   "id": "p83"
+   "id": "p82"
   },
   {
    "name": "Carte graphique Gigabyte GeForce RTX 5050 WINDFORCE OC / 8 Go GDDR6",
@@ -1391,7 +1378,7 @@
    "firstSeen": "2026-12-19",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 1669.0,
-   "id": "p84"
+   "id": "p83"
   },
   {
    "name": "Carte Graphique -PNY GeForce RTX 3060 OC Dual Fan",
@@ -1404,22 +1391,7 @@
    "tdp": 170,
    "perf": 55,
    "firstSeen": "2026-12-19",
-   "id": "p85"
-  },
-  {
-   "name": "Carte graphique MSI GeForce RTX 5060 VENTUS 2X OC / 8 Go GDDR7",
-   "price": 2079.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/95596-carte-graphique-msi-geforce-rtx-5060-ventus-2x-oc-8-go-gddr7.html",
-   "category": "gpu",
-   "inStock": null,
-   "oldPrice": 2299.0,
-   "promo": true,
-   "modelKey": "rtx5060",
-   "tdp": 145,
-   "perf": 78,
-   "firstSeen": "2026-12-30",
-   "id": "p86"
+   "id": "p84"
   },
   {
    "name": "GIGABYTE GeForce RTX 5060 Ti AERO OC 8G | 8 Go GDDR7 | PCIe 5.0 | DisplayPort 2.1b | HDMI 2.1b",
@@ -1432,7 +1404,7 @@
    "tdp": 180,
    "perf": 84,
    "firstSeen": "2026-12-17",
-   "id": "p87"
+   "id": "p85"
   },
   {
    "name": "Carte Graphique Gigabyte RTX 4070 Windforce OC 12Go",
@@ -1447,7 +1419,7 @@
    "tdp": 200,
    "perf": 90,
    "firstSeen": "2026-12-19",
-   "id": "p88"
+   "id": "p86"
   },
   {
    "name": "Carte Graphique - ASUS ProArt RTX 4060 Ti OC Edition 16GB GDDR6",
@@ -1460,7 +1432,7 @@
    "tdp": 165,
    "perf": 76,
    "firstSeen": "2026-12-17",
-   "id": "p89"
+   "id": "p87"
   },
   {
    "name": "Carte Graphique Gigabyte GeForce RTX 5060 8Go GDDR7 WINDFORCE OC",
@@ -1475,7 +1447,20 @@
    "firstSeen": "2026-12-28",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 2139.0,
-   "id": "p90"
+   "id": "p88"
+  },
+  {
+   "name": "Carte graphique PNY GeForce RTX 5060 / 8 Go GDDR7",
+   "price": 2199.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/carte-graphique-tunisie/90766-carte-graphique-pny-geforce-rtx-5060-8-go-gddr7.html",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5060",
+   "tdp": 145,
+   "perf": 78,
+   "firstSeen": "2026-12-31",
+   "id": "p89"
   },
   {
    "name": "Carte graphique MSI GeForce RTX 5060 Ti VENTUS 2X OC PLUS / 8 Go GDDR7",
@@ -1490,7 +1475,7 @@
    "firstSeen": "2026-12-19",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 2199.0,
-   "id": "p91"
+   "id": "p90"
   },
   {
    "name": "Carte Graphique MSI GeForce RTX 4070 SUPER 12G VENTUS 2X OC",
@@ -1503,7 +1488,7 @@
    "tdp": 220,
    "perf": 95,
    "firstSeen": "2026-12-19",
-   "id": "p92"
+   "id": "p91"
   },
   {
    "name": "Carte Graphique PNY GeForce RTX 5060 Ti 16Go Dual Fan",
@@ -1518,6 +1503,19 @@
    "firstSeen": "2026-12-19",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 2899.0,
+   "id": "p92"
+  },
+  {
+   "name": "Carte Graphique - ZOTAC GAMING GeForce RTX 5070 Ti SOLID SFF",
+   "price": 3499.0,
+   "store": "SBS",
+   "url": "https://www.sbsinformatique.com/cartes-graphiques-tunisie/carte-graphique-zotac-gaming-geforce-rtx-5070-ti-solid-sff-tunisie",
+   "category": "gpu",
+   "inStock": null,
+   "modelKey": "rtx5070ti",
+   "tdp": 300,
+   "perf": 96,
+   "firstSeen": "2026-12-31",
    "id": "p93"
   },
   {
@@ -1854,19 +1852,6 @@
    "id": "p118"
   },
   {
-   "name": "Boîte d'alimentation HYBROK PSU550WB / 550 Watts / 80 PLUS BRONZE",
-   "price": 105.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boite-alimentation-pc-tunisie/89620-boite-d-alimentation-hybrok-psu550wb-550-watts-80-plus-bronze.html",
-   "category": "psu",
-   "inStock": null,
-   "modelKey": "bo-te-d-alimentation-hybrok-psu550wb-550-watts-80-plus-bronze",
-   "wattage": 550,
-   "perf": 55,
-   "firstSeen": "2026-12-17",
-   "id": "p119"
-  },
-  {
    "name": "Boîte d'alimentation MSI MAG A550BNL 80 PLUS Bronze / 550 Watts / Noir",
    "price": 129.0,
    "store": "Tunisianet",
@@ -1877,7 +1862,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p120"
+   "id": "p119"
   },
   {
    "name": "Boîte d'alimentation MSI MAG A550BNL 80 PLUS Bronze / 550 Watts",
@@ -1890,7 +1875,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p121"
+   "id": "p120"
   },
   {
    "name": "Bloc D'Alimentation BM Power Train 650W 80 Plus Bronze",
@@ -1903,7 +1888,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-28",
-   "id": "p122"
+   "id": "p121"
   },
   {
    "name": "Bloc d'Alimentation OCPC OCPSBZ550 550W Noir",
@@ -1916,7 +1901,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p123"
+   "id": "p122"
   },
   {
    "name": "ALIMENTATION - OCPC BZ550 550W - 80 Plus Bronze",
@@ -1929,7 +1914,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p124"
+   "id": "p123"
   },
   {
    "name": "MAG A550BNL – Alimentation MSI 550W 80+ Bronze",
@@ -1942,7 +1927,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p125"
+   "id": "p124"
   },
   {
    "name": "Bloc D'Alimentation Gamer MSI MAG A650BNL ATX 650W 80 Plus Bronze Noir",
@@ -1955,7 +1940,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p126"
+   "id": "p125"
   },
   {
    "name": "Alimentation Aerocool LUX 550W 80 Plus Bronze RGB",
@@ -1968,7 +1953,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-17",
-   "id": "p127"
+   "id": "p126"
   },
   {
    "name": "Boîte d'alimentation MSI MAG A650BNL / ATX / 80 PLUS Bronze / 650 Watts / Noir",
@@ -1981,7 +1966,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p128"
+   "id": "p127"
   },
   {
    "name": "Boite d'alimentation MSI MAG MSI MAG A650BN / ATX / 80 PLUS Bronze / 650 Watts / Noir",
@@ -1994,7 +1979,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p129"
+   "id": "p128"
   },
   {
    "name": "Boîte d'Alimentation DeepCool GamerStorm PF750X / 80+ Bronze / 750 Watts / Noir",
@@ -2007,7 +1992,7 @@
    "wattage": 750,
    "perf": 75,
    "firstSeen": "2026-12-17",
-   "id": "p130"
+   "id": "p129"
   },
   {
    "name": "ALIMENTATION - OCPC BZ650 650W - 80 Plus Bronze",
@@ -2020,7 +2005,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p131"
+   "id": "p130"
   },
   {
    "name": "DeepCool PL550D 550W ATX 3.1 – 80 PLUS Bronze, DC-to-DC, Protections Complètes, Ventilateur 120mm HYB Silencieux | DC to DC PSU 120mm HYB Fan Hydro Bearing Power Supply Alimentation PC Stable Protecti",
@@ -2035,7 +2020,7 @@
    "firstSeen": "2026-12-17",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 149.0,
-   "id": "p132"
+   "id": "p131"
   },
   {
    "name": "Bloc d'Alimentation OCPC OCPSBZ650 650W Noir",
@@ -2048,7 +2033,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p133"
+   "id": "p132"
   },
   {
    "name": "ALIMENTATION COOLER MASTER MWE Bronze 650W V3 230V",
@@ -2061,7 +2046,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p134"
+   "id": "p133"
   },
   {
    "name": "ALIMENTATION - COOLER MASTER G GOLD 550W V2 FULL RANGE",
@@ -2074,6 +2059,19 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
+   "id": "p134"
+  },
+  {
+   "name": "Boite d'alimentation Cooler Master 550W V2 80+ G GOLD ATX3.1 FULLY RANGE",
+   "price": 179.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/boite-alimentation-pc-tunisie/94804-boite-d-alimentation-cooler-master-550w-v2-80-g-gold-atx31-fully-range.html",
+   "category": "psu",
+   "inStock": null,
+   "modelKey": "boite-d-alimentation-cooler-master-550w-v2-80-g-gold-atx3-1-fully-range",
+   "wattage": 550,
+   "perf": 55,
+   "firstSeen": "2026-12-31",
    "id": "p135"
   },
   {
