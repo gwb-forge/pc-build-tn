@@ -1,12 +1,12 @@
 {
- "fetchedAt": "2027-01-01",
+ "fetchedAt": "2027-01-02",
  "currency": "DT",
  "storesUpdated": {
-  "Spacenet": "2027-01-01",
-  "Tunisianet": "2027-01-01",
-  "Wiki": "2027-01-01",
-  "SBS": "2027-01-01",
-  "MegaPC": "2027-01-01"
+  "Spacenet": "2027-01-02",
+  "Tunisianet": "2027-01-02",
+  "Wiki": "2027-01-02",
+  "SBS": "2027-01-02",
+  "MegaPC": "2027-01-02"
  },
  "products": [
   {
@@ -1982,19 +1982,6 @@
    "id": "p128"
   },
   {
-   "name": "Boîte d'Alimentation DeepCool GamerStorm PF750X / 80+ Bronze / 750 Watts / Noir",
-   "price": 159.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boite-alimentation-pc-tunisie/98203-alimentation-deepcool-gamerstorm-pf750x-80-bronze-750w-noir.html",
-   "category": "psu",
-   "inStock": null,
-   "modelKey": "bo-te-d-alimentation-deepcool-gamerstorm-pf750x-80-bronze-750-watts-noir",
-   "wattage": 750,
-   "perf": 75,
-   "firstSeen": "2026-12-17",
-   "id": "p129"
-  },
-  {
    "name": "ALIMENTATION - OCPC BZ650 650W - 80 Plus Bronze",
    "price": 159.0,
    "store": "SBS",
@@ -2005,7 +1992,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p130"
+   "id": "p129"
   },
   {
    "name": "DeepCool PL550D 550W ATX 3.1 – 80 PLUS Bronze, DC-to-DC, Protections Complètes, Ventilateur 120mm HYB Silencieux | DC to DC PSU 120mm HYB Fan Hydro Bearing Power Supply Alimentation PC Stable Protecti",
@@ -2020,7 +2007,7 @@
    "firstSeen": "2026-12-17",
    "priceChangedAt": "2026-12-30",
    "prevPrice": 149.0,
-   "id": "p131"
+   "id": "p130"
   },
   {
    "name": "Bloc d'Alimentation OCPC OCPSBZ650 650W Noir",
@@ -2033,7 +2020,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p132"
+   "id": "p131"
   },
   {
    "name": "ALIMENTATION COOLER MASTER MWE Bronze 650W V3 230V",
@@ -2046,7 +2033,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-17",
-   "id": "p133"
+   "id": "p132"
   },
   {
    "name": "ALIMENTATION - COOLER MASTER G GOLD 550W V2 FULL RANGE",
@@ -2059,7 +2046,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-18",
-   "id": "p134"
+   "id": "p133"
   },
   {
    "name": "Boite d'alimentation Cooler Master 550W V2 80+ G GOLD ATX3.1 FULLY RANGE",
@@ -2072,7 +2059,7 @@
    "wattage": 550,
    "perf": 55,
    "firstSeen": "2026-12-31",
-   "id": "p135"
+   "id": "p134"
   },
   {
    "name": "MSI MAG A650GL – Alimentation 650W 80 Plus Gold",
@@ -2085,7 +2072,7 @@
    "wattage": 650,
    "perf": 65,
    "firstSeen": "2026-12-18",
-   "id": "p136"
+   "id": "p135"
   },
   {
    "name": "GIGABYTE UD850GM PG5 V2 ICE 850W 80+ Gold – Alimentation ATX 3.1 PCIe 5.0 pour PC Gaming & RTX 40/50 | GIGABYTE UD850GM PG5 V2 ICE Alimentation 850W Gold PSU 850W ATX 3.1 Alimentation PCIe 5.0 12VHPWR",
@@ -2098,6 +2085,19 @@
    "wattage": 850,
    "perf": 80,
    "firstSeen": "2026-12-17",
+   "id": "p136"
+  },
+  {
+   "name": "Alimentation SEASONIC TX 550W 80+ GOLD FOCUS PLUS Modulaire",
+   "price": 424.0,
+   "store": "Wiki",
+   "url": "https://wiki.tn/alimentation-seasonic-tx-550w-80-gold-focus-plus-modulaire-2/",
+   "category": "psu",
+   "inStock": false,
+   "modelKey": "alimentation-seasonic-tx-550w-80-gold-focus-plus-modulaire",
+   "wattage": 550,
+   "perf": 55,
+   "firstSeen": "2027-01-02",
    "id": "p137"
   },
   {
@@ -2217,13 +2217,13 @@
    "id": "p145"
   },
   {
-   "name": "Boîtier Gaming Spirit of Gamer Rebel XT Dark / ATX / 4X 120MM / ARGB / Noir",
+   "name": "Boîtier Gaming Spirit of Gamer REBEL XT ARTIC / ATX / 4X 120MM / ARGB / White",
    "price": 123.0,
    "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boitier/100798-boitier-gamer-spirit-of-gamer-rebel-xt-dark-4x-120mm-argb-noir.html",
+   "url": "https://www.tunisianet.com.tn/boitier/100799-boitier-gamer-spirit-of-gamer-rebel-xt-artic-4x-120mm-argb-blanc.html",
    "category": "case",
    "inStock": null,
-   "modelKey": "bo-tier-gaming-spirit-of-gamer-rebel-xt-dark-atx-4x-120mm-argb-noir",
+   "modelKey": "bo-tier-gaming-spirit-of-gamer-rebel-xt-artic-atx-4x-120mm-argb-white",
    "perf": 40,
    "formFactors": [
     "ATX",
@@ -2233,13 +2233,13 @@
    "id": "p146"
   },
   {
-   "name": "Boîtier Gaming Spirit of Gamer REBEL XT ARTIC / ATX / 4X 120MM / ARGB / White",
-   "price": 123.0,
+   "name": "Boîtier Gamer REDRAGON PAKTIS 3 GC-620 ATX / 3 FAN ARGB / Noir",
+   "price": 125.0,
    "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boitier/100799-boitier-gamer-spirit-of-gamer-rebel-xt-artic-4x-120mm-argb-blanc.html",
+   "url": "https://www.tunisianet.com.tn/boitier/72978-boitier-gamer-redragon-paktis-3-gc-620-atx-3-fan-argb-noir.html",
    "category": "case",
    "inStock": null,
-   "modelKey": "bo-tier-gaming-spirit-of-gamer-rebel-xt-artic-atx-4x-120mm-argb-white",
+   "modelKey": "bo-tier-gamer-redragon-paktis-3-gc-620-atx-3-fan-argb-noir",
    "perf": 40,
    "formFactors": [
     "ATX",
@@ -2264,22 +2264,6 @@
    "id": "p148"
   },
   {
-   "name": "Boîtier Gamer REDRAGON PAKTIS 3 GC-620 ATX / 3 FAN ARGB / Noir",
-   "price": 125.0,
-   "store": "Tunisianet",
-   "url": "https://www.tunisianet.com.tn/boitier/72978-boitier-gamer-redragon-paktis-3-gc-620-atx-3-fan-argb-noir.html",
-   "category": "case",
-   "inStock": null,
-   "modelKey": "bo-tier-gamer-redragon-paktis-3-gc-620-atx-3-fan-argb-noir",
-   "perf": 40,
-   "formFactors": [
-    "ATX",
-    "mATX"
-   ],
-   "firstSeen": "2026-12-17",
-   "id": "p149"
-  },
-  {
    "name": "Boitier Gamer REDRAGON PAGOS 1 GC-570 Noir 3Fan RGB",
    "price": 129.0,
    "store": "Wiki",
@@ -2290,7 +2274,7 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
-   "id": "p150"
+   "id": "p149"
   },
   {
    "name": "Boitier Gamer MSI MAG Force M100A Noir 4 Fan ARGB",
@@ -2303,6 +2287,22 @@
    "perf": 40,
    "formFactors": [],
    "firstSeen": "2026-12-17",
+   "id": "p150"
+  },
+  {
+   "name": "Boîtier Gamer Xigmatek Aquarius S Queen Moyen Tour Rose RGB",
+   "price": 139.0,
+   "store": "Tunisianet",
+   "url": "https://www.tunisianet.com.tn/boitier/53006-boitier-gamer-xigmatek-aquarius-s-queen-moyen-tour-rose-rgb.html",
+   "category": "case",
+   "inStock": null,
+   "modelKey": "bo-tier-gamer-xigmatek-aquarius-s-queen-moyen-tour-rose-rgb",
+   "perf": 40,
+   "formFactors": [
+    "ATX",
+    "mATX"
+   ],
+   "firstSeen": "2027-01-02",
    "id": "p151"
   },
   {
